@@ -1,4 +1,4 @@
-"""Santa, seen from behind (like Little Mac). Frame 64x112; feet at the bottom, headroom above for punches."""
+"""Santa, seen from behind (the player's boxer, behind-the-back view). Frame 64x112; feet at the bottom, headroom above for punches."""
 import json
 from px import L, star, sheet
 

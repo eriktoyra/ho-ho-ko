@@ -150,7 +150,7 @@ kbd{font:10px "Press Start 2P",monospace;background:#f6f1e7;color:#0b1d26;border
     <li><b>Hearts are stamina.</b> Blocked punches and getting hit cost hearts. Run out and Santa is out of breath for a moment.</li>
     <li><b>Knocked down?</b> Mash the punch keys to get up before the elf counts to ten.</li>
     <li><b>Every opponent has a trick.</b> Learn his tell and punish it the right way and he goes down. Mrs. Claus drops a hint before each fight.</li>
-    <li><b>Three chances per circuit.</b> Lose three bouts in the Minor or World Circuit and it's game over: back to the start of that circuit. Write down your password to continue later.</li>
+    <li><b>Three chances per circuit.</b> Lose three bouts in the Snowflake or North Pole Circuit and it's game over: back to the start of that circuit. Write down your password to continue later.</li>
   </ul>
   <p class="foot">The music is 8-bit versions of old public-domain Christmas songs. Your progress is saved in this browser, and the password lets you pick up anywhere.</p>
 </section>
@@ -328,13 +328,13 @@ try{prog=+localStorage.getItem('hhko-prog')||0}catch(e){}
 function save(){try{localStorage.setItem('hhko-prog',String(prog))}catch(e){}saveCar()}
 /* ---------- career: two circuits, three chances per circuit, password, stats ----------
    Lose three real bouts in a circuit and it's GAME OVER: back to the start of that circuit. Replays of won fights are practice. */
-const CIRC=[{name:'MINOR CIRCUIT',from:0},{name:'WORLD CIRCUIT',from:3}],MAXL=3;
+const CIRC=[{name:'SNOWFLAKE CIRCUIT',from:0},{name:'NORTH POLE CIRCUIT',from:3}],MAXL=3;
 const circOf=i=>i>=3?1:0;
 const NEWST=()=>({w:0,l:0,ko:0,kdG:0,kdT:0,stars:0,time:0,pts:0});
 let CAR={losses:0,st:NEWST()};
 try{const j=JSON.parse(localStorage.getItem('hhko-car')||'null');if(j&&j.st)CAR={losses:j.losses||0,st:Object.assign(NEWST(),j.st)}}catch(e){}
 function saveCar(){try{localStorage.setItem('hhko-car',JSON.stringify(CAR))}catch(e){}}
-// 10-digit password (Punch-Out style): circuit + wins/losses/K.O.s, with a checksum, shuffled
+// 10-digit password (classic NES style): circuit + wins/losses/K.O.s, with a checksum, shuffled
 const PKEY=[7,3,9,1,4,8,2,6,5,0],PPERM=[6,2,9,0,4,7,1,8,3,5];
 function pwEncode(){const c=prog>=3?1:0,w=Math.min(99,CAR.st.w),l=Math.min(99,CAR.st.l),k=Math.min(99,CAR.st.ko);
   const ds=String(((c*100+w)*100+l)*100+k).padStart(7,'0').split('').map(Number);let cs=0;ds.forEach((d,i)=>cs+=d*(i+3));
@@ -556,7 +556,7 @@ function go(s){scene=s;FADE=.3;S={t:0,sel:S.sel||0,opt:0};
   if(s=='gameover'){const c=circOf(Math.min(prog,5));prog=CIRC[c].from;CAR.losses=0;save();S.pw=pwEncode();S.mood='worried';S.tip="Don't give up, dear! We'll start the "+CIRC[c].name.toLowerCase()+" again.";play(null)}
   if(s=='password'){S.pw=(prog>0?pwEncode():'0000000000').split('').map(Number);S.cur=0;S.err=0}
   if(s=='options'){S.mi=0;S.si=0}
-  if(s=='train'){S.next=OPP[Math.min(prog,5)].name;S.tip=F&&F.newCirc?'Welcome to the World Circuit, dear! Write down your new password.':pick(TRAIN_TIPS);play('title')}}
+  if(s=='train'){S.next=OPP[Math.min(prog,5)].name;S.tip=F&&F.newCirc?'Welcome to the North Pole Circuit, dear! Write down your new password.':pick(TRAIN_TIPS);play('title')}}
 function nextRound(){FADE=.3;F.o.tkd=0;F.p.kdR=0;F.round++;F.time=60;F.phase='start';F.pt=2.2;F.again=0;Object.assign(F.p,{st:'idle',ox:0,bx:0,q:null,counter:false});F.o.x=0;F.o.tx=0;toIdle(2.2);REF.x=300;scene='fight';sfx('bell');play(F.d.boss?'boss':'fight')}
 const box=(x,y,w,h,c='#002838',b='#f2c14e')=>{R(x,y,w,h,b);R(x+2,y+2,w-4,h-4,c)};
 const ROWY=i=>32+i*31;
@@ -661,7 +661,7 @@ function drawResult(t,dt){const r=F.res,d=F.d;
   drawArena(t);drawOpp(F.o,d,t);drawRef();drawSanta(F.p,t);dim(.35);
   box(12,30,232,72,r.win?'#1f5a3a':'#5a1020');T(r.win?'YOU WIN!':'YOU LOSE',128,38,'#fff',16,'center');T(r.how+' VS '+d.short,128,62,'#ffe066',8,'center');
   if(!r.win&&F.real){T('CHANCES LEFT:',128-24,82,'#9fe0ff',8,'center');for(let i=0;i<MAXL;i++)T('\u2665',164+i*10,82,i<MAXL-CAR.losses?'#f83800':'#3c3c3c',8,'left')}
-  else T(r.win?(F.i>=5?'CHRISTMAS IS SAVED!':F.newCirc?'ON TO THE WORLD CIRCUIT!':'NEXT OPPONENT UNLOCKED'):'PRACTICE BOUT',128,82,'#9fe0ff',8,'center');
+  else T(r.win?(F.i>=5?'CHRISTMAS IS SAVED!':F.newCirc?'ON TO THE NORTH POLE CIRCUIT!':'NEXT OPPONENT UNLOCKED'):'PRACTICE BOUT',128,82,'#9fe0ff',8,'center');
   resultOpts().forEach((s,i)=>{const y=114+i*24,sel=i==S.opt;box(68,y,120,20,sel?'#0d3a4c':'#02202c',sel?'#f2c14e':'#1d4c5e');T(s,128,y+6,sel?'#ffe066':'#fff',8,'center')})}
 /* ---------- training montage between fights: Santa jogs through the snow, Mrs. Claus rides along ---------- */
 const TSTARS=Array.from({length:34},(_,i)=>[(i*97+13)%256,(i*53+5)%64]);

@@ -64,7 +64,7 @@ def ring(l, floor_fill, rope_cols=('16', '30', '1A')):
 
 # =============== A: North Pole Arena (indoor, elf and snowman crowd)
 # Backdrop is dark night-navy (not black) so every fighter's black outline shows; the crowd is dimmed to blue
-# silhouettes with green and black hats, like the dim NES Punch-Out crowd, so it never competes with a fighter's face.
+# silhouettes with green and black hats, like the dim crowds of classic NES sports games, so it never competes with a fighter's face.
 A_PAL = dict(bg='0C', p=[('0F', '0A', '1C'), ('30', '21', '11'), ('16', '30', '1A'), ('28', '16', '1A')],
              names=['Crowd', 'Ice canvas', 'Candy canes, ropes, trees', 'Lights'])
 

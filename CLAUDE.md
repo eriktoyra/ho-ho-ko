@@ -1,6 +1,6 @@
 # Ho-Ho-K.O! — project brief for Claude
 
-An 8-bit Christmas boxing game in the spirit of NES Punch-Out!!. The player is Santa (seen from behind) and fights five opponents, then the final boss Krampus. Everything in the game is in English.
+An 8-bit Christmas boxing game in the spirit of classic NES boxing games. The player is Santa (seen from behind) and fights five opponents, then the final boss Krampus. Everything in the game is in English.
 
 ## Decisions already made (don't revisit without asking)
 
@@ -9,7 +9,7 @@ An 8-bit Christmas boxing game in the spirit of NES Punch-Out!!. The player is S
 - **Tech:** plain HTML, CSS and JavaScript. No game framework (Phaser etc. was considered and rejected as overkill). One `<canvas>` at 256×240 internal resolution, scaled up with nearest-neighbour (`image-rendering: pixelated`, integer scale where possible).
 - **Hosting:** GitHub repo `eriktoyra/ho-ho-ko` (public), played at https://eriktoyra.github.io/ho-ho-ko/. GitHub Pages is deployed by `.github/workflows/release.yml` **only when a release tag is pushed** (see Releases); pushes to `main` just build and smoke-test. Link previews and the tab icon: `assets/social/og.png` (1200×630, the title screen at 3× with a tagline) and `assets/social/favicon.png` (a 16×16 red glove at 2×), rendered from the built game by `node tools/social/capture.mjs`; rerun it only if the title screen changes. README screenshots (`assets/screenshots/`, 768×720 = the screen at 3×): `node tools/social/screenshots.mjs [name…]` drives the built game through `#test` to each scene (title, vs, corner, fight, knockdown, krampus); rerun when those scenes change. The build embeds the favicon; the workflow copies `og.png` next to the page, which the Open Graph/Twitter tags in the template point at.
 - **Licence:** code under MIT (`LICENSE`); art, characters and story under CC BY-NC 4.0 (`LICENSE-ART.md`: `assets/`, `tools/sprites/`, `tools/font/`, the characters, dialogue and story text). The sprite generators count as art. A licence comment sits at the top of `game/template.html` and so of every build.
-- **Original characters only.** No copyrighted characters (an early request for the Grinch was replaced by Krampus).
+- **Original characters only.** No copyrighted characters (an early request for the Grinch was replaced by Krampus). Likewise no names, text, logos or music from existing games; public text (README, page metadata) describes the game as inspired by classic NES boxing games and never names another game. The README carries a non-affiliation note.
 - **Front-on fighters.** A three-quarter angled variant was tested and rejected because it made animation harder. All opponents face the player straight on.
 
 ## NES art rules
@@ -17,14 +17,14 @@ An 8-bit Christmas boxing game in the spirit of NES Punch-Out!!. The player is S
 - Sprites drawn 1:1, no smoothing, rotation or scaling at runtime (the NES can't). Movement is in whole pixels.
 - Colours only from the NES 2C02 palette (hex values in `tools/sprites/px.py`, `NES` dict).
 - Each fighter = black outline (0F) + two 3-colour palettes (body + gear). Effects (dizzy stars, sparkles, smoke) are separate small sprites with their own colours.
-- Opponents are big, like Punch-Out!!'s background-layer opponents. Santa is a smaller sprite in front.
+- Opponents are big, drawn like background-layer opponents in classic NES boxing games. Santa is a smaller sprite in front.
 - Animation in held poses, few frames, no in-betweens. Mirrored frames are allowed (Billy's dodge right = flipped dodge left).
 - Every fighter has a distinct silhouette.
 - Tells: **white eye twinkle** = normal punch (block or dodge). **Red sparkle** = special attack (dodge only).
 
 ## Santa, the player (B, Fight Night)
 
-Seen from behind like Little Mac, smaller than every opponent. Coat off: sleeveless red vest with fur collar, armholes and hem, black braces crossing his back (ring + white clips), red trunks with white side stripes, white hand wraps, socks with a red stripe, black boots, green gloves. Keeps the shaded hat with scalloped fur band and fluffy pompom, white hair and beard tips. Because he faces away from the player, his gloves are in front of him: they are drawn behind his back, head and hat, so only the elbows (at his sides) and the outer part of each glove show over his shoulders. Punches reach past his head, where the glove shows beside it (body) or above it (head, star uppercut). The one exception is the victory: he turns round to face the player and jumps up and down pumping his gloves. Skin-coloured arms against the red vest keep every move readable. Palettes: 16/30/36 + 1A/26/06.
+Seen from behind, smaller than every opponent. Coat off: sleeveless red vest with fur collar, armholes and hem, black braces crossing his back (ring + white clips), red trunks with white side stripes, white hand wraps, socks with a red stripe, black boots, green gloves. Keeps the shaded hat with scalloped fur band and fluffy pompom, white hair and beard tips. Because he faces away from the player, his gloves are in front of him: they are drawn behind his back, head and hat, so only the elbows (at his sides) and the outer part of each glove show over his shoulders. Punches reach past his head, where the glove shows beside it (body) or above it (head, star uppercut). The one exception is the victory: he turns round to face the player and jumps up and down pumping his gloves. Skin-coloured arms against the red vest keep every move readable. Palettes: 16/30/36 + 1A/26/06.
 
 ## Roster (in fight order) — the chosen designs
 
@@ -123,9 +123,9 @@ New states: `trick` (with per-opponent frames) and `stun` (dizzy frame, every pu
 - In the fight, a speech box with his head pops up under the HUD when he knocks Santa down (`kdLine`) and when he gets back up (`upLine`).
 
 ## Career: circuits, chances, password
-- **Minor Circuit**: Gus, Sam, Billy. **World Circuit**: Crackjaw, Bjorn, Krampus.
-- **3 chances per circuit**: each lost real bout costs one (shown as hearts on the map and the result screen). Lose the third and it's **GAME OVER** (Mrs. Claus, worried, plus your password): back to the first fight of that circuit. Reaching the World Circuit refills the chances. Replays of won fights are practice and don't count.
-- **Password** (10 digits, Punch-Out style, `pwEncode/pwDecode`): circuit + wins/losses/K.O. wins, with a checksum, shuffled. Shown on the map footer, the training montage and the game-over screen. CONTINUE opens the password screen pre-filled with your current password (up/down change a digit, left/right move).
+- **Snowflake Circuit**: Gus, Sam, Billy. **North Pole Circuit**: Crackjaw, Bjorn, Krampus. (Renamed in 1.0.1 from names that echoed an existing game; keep names and text original.)
+- **3 chances per circuit**: each lost real bout costs one (shown as hearts on the map and the result screen). Lose the third and it's **GAME OVER** (Mrs. Claus, worried, plus your password): back to the first fight of that circuit. Reaching the North Pole Circuit refills the chances. Replays of won fights are practice and don't count.
+- **Password** (10 digits, classic NES style, `pwEncode/pwDecode`): circuit + wins/losses/K.O. wins, with a checksum, shuffled. Shown on the map footer, the training montage and the game-over screen. CONTINUE opens the password screen pre-filled with your current password (up/down change a digit, left/right move).
 - Career stats (`CAR` in localStorage `hhko-car`) feed Santa's Record at the end.
 
 ## Training montage

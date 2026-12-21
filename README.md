@@ -56,6 +56,9 @@ The [release workflow](.github/workflows/release.yml) then builds and tests the 
 
 ## Licence
 
+Ho-Ho-K.O! is an independent game. It is not affiliated with, endorsed by or connected to Nintendo or any other game company.
+
+
 - **Code** (game engine, build, test and release scripts): [MIT](LICENSE).
 - **Art, characters and story** (sprites and the generators that draw them, portraits, backgrounds, the bitmap font, dialogue): [CC BY-NC 4.0](LICENSE-ART.md). Share and remix them with credit, but not commercially.
 
