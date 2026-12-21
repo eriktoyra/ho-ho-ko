@@ -1,18 +1,20 @@
 # Ho-Ho-K.O!
 
-An 8-bit Christmas boxing game for the desktop browser. Santa takes on the North Pole League (Gingerbread Gus, Snowball Sam, Billy Yule, Captain Crackjaw, Big Bjorn) and the final boss, Krampus.
+An 8-bit Christmas boxing game for the browser. On Christmas Eve, Krampus steals Santa's sleigh. Santa fights his way up the North Pole League (Gingerbread Gus, Snowball Sam, Billy Yule, Captain Crackjaw and Big Bjorn) to win it back from Krampus in the ring.
+
+**Play it:** https://eriktoyra.github.io/ho-ho-ko/
+
+Keyboard: ←/→ dodge, ↓ block, Z body punch, X head punch, Space star uppercut, Enter confirm, P pause. On phones and tablets an NES-style controller appears on screen.
 
 ## What's here
 
-- `CLAUDE.md` – the full project brief: decisions, roster, NES art rules, sprite layouts and gameplay. Claude Code reads it automatically.
-- `assets/sprites/` – the chosen fighters' sprite sheets at native NES size, plus `manifest.json` with frame sizes and names.
-- `tools/sprites/` – the Python scripts that draw every sprite. Rebuild with `python3 build_sprites.py` (needs Pillow: `pip install pillow`).
-- `prototype/v1-prototype.html` – the first playable version. Open it in a browser to try it.
+- `game/template.html`: the game source. `python3 game/build_game.py` embeds the sprites and writes `game/ho-ho-ko-v2.html` (one self-contained file) plus `docs/index.html`, the copy GitHub Pages serves.
+- `assets/sprites/`: the sprite sheets at native NES size, plus `manifest.json` with frame sizes and names.
+- `tools/sprites/`: the Python scripts that draw every sprite. Rebuild with `python3 tools/sprites/build_sprites.py` (needs Pillow: `pip install pillow`).
+- `tools/playtest/sim.js`: a headless bot play-tester used to tune difficulty.
+- `prototype/v1-prototype.html`: the first prototype, kept for reference.
+- `CLAUDE.md`: the full project brief (decisions, roster, art rules, gameplay).
 
-## Working on it with Claude Code
+## Publishing
 
-1. Unzip this folder somewhere on your computer.
-2. In a terminal: `cd ho-ho-ko` and then `claude`.
-3. Ask, for example: "Read CLAUDE.md and start the rebuild: set up the project structure and get the fight screen running with the new sprites."
-
-To play the rebuild while it's in progress: `python3 -m http.server` in this folder, then open http://localhost:8000.
+Edit `game/template.html`, run `python3 game/build_game.py`, then commit and push `main`. The site updates within a minute or two.

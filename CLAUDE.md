@@ -5,9 +5,9 @@ An 8-bit Christmas boxing game in the spirit of NES Punch-Out!!. The player is S
 ## Decisions already made (don't revisit without asking)
 
 - **Name:** Ho-Ho-K.O! (exact spelling).
-- **Platform:** desktop browser only. Keyboard controls, gamepad support welcome. No mobile or touch layout.
-- **Tech:** plain HTML, CSS and JavaScript with ES modules. No game framework (Phaser etc. was considered and rejected as overkill). One `<canvas>` at 256×240 internal resolution, scaled up with nearest-neighbour (`image-rendering: pixelated`, integer scale where possible).
-- **Kept local:** no hosting or repo set up yet.
+- **Platform:** browser. Desktop plays with the keyboard; on touch devices an on-screen NES-style controller appears (see Mobile). Gamepad support welcome but not built yet.
+- **Tech:** plain HTML, CSS and JavaScript. No game framework (Phaser etc. was considered and rejected as overkill). One `<canvas>` at 256×240 internal resolution, scaled up with nearest-neighbour (`image-rendering: pixelated`, integer scale where possible).
+- **Hosting:** GitHub repo `eriktoyra/ho-ho-ko` (public). GitHub Pages serves `main` → `/docs` at https://eriktoyra.github.io/ho-ho-ko/. `docs/index.html` is a copy of the built game, written by `game/build_game.py`, so rebuild and commit it after every change to go live.
 - **Original characters only.** No copyrighted characters (an early request for the Grinch was replaced by Krampus).
 - **Front-on fighters.** A three-quarter angled variant was tested and rejected because it made animation harder. All opponents face the player straight on.
 
@@ -57,20 +57,20 @@ Built by `tools/sprites/build_sprites.py` (Python 3 + Pillow). Frames are laid o
 
 To change a sprite, edit the generator (`gus.py`, `sam.py`, `billy.py`, `crack.py`, `bjorn.py`, `krampus.py`, style 'A' is the chosen one; `santa.py` and `elf.py`, style 'B' is the chosen one; `mrsclaus3.py` for Mrs. Claus; `portraits.py` for the VS-screen faces; `arena.py`, scene 'A') and rebuild. `python3 build_sprites.py --scale 4` writes enlarged previews to `tools/sprites/previews/`.
 
-**Still to design:** nothing in the cast; optional extra is title-screen art.
+**Still to design:** nothing. The cast, arena, portraits, title gloves and story art are all done.
 
-## Gameplay (carried over from the v1 prototype, to rebuild properly)
+## Gameplay
 
 - 3 rounds of 60 seconds. Win by KO (count of 10), TKO (3 knockdowns) or points decision after round 3.
 - The elf referee, Santa's Little Helper, walks in and blows his whistle to start each round, counts knockdowns, sends the standing fighter to the neutral corner, waves off a KO and raises the winner's arm. His green tunic is close to Santa's green gloves, so during a count stand him to the side of Santa rather than in front. Mrs. Claus gives a fighter-specific tip in Santa's corner before the fight (tips[0]) and between rounds (tips[1] after round 1, tips[2] after round 2).
 - Santa: dodge left/right, block (hold), body punch, head punch, star punch. Stars earned by countering right after a successful dodge (max 3, lost when hit). Hearts = stamina: blocked punches and hits cost hearts; at 0 Santa is out of breath for a few seconds. Knocked down = mash punch to get up.
 - Opponents read guard high/low (body punch beats high guard, head punch beats low guard), get dizzy after a dodged attack (counter window), and now **move around the ring** using their walk/prowl/bounce frames.
 - Difficulty climbs through the roster: shorter wind-ups, more combos and feints, more health.
-- Keyboard (v1): ←/A and →/D dodge, ↓/S block, Z/J body, X/K/↑ head, Space/L star punch, Enter confirm, P/Esc pause.
+- Keyboard: ←/A and →/D dodge, ↓/S block, Z/J body, X/K/↑ head, Space/L star punch, Enter confirm, P/Esc pause.
 
 ## v2 game (working build)
 
-`game/ho-ho-ko-v2.html` is a playable single-file rewrite of v1 that uses the real sprite sheets, the North Pole Arena and the referee: one page, plain JS, keyboard only (desktop). Edit `game/template.html`, then run `python3 game/build_game.py` to embed the sprites again. What it does:
+`game/ho-ho-ko-v2.html` is **the game**: a complete single-file build that uses the real sprite sheets, the North Pole Arena and the referee: one page, plain JS, no modules, so it also opens straight from `file://`. Edit `game/template.html` (never the built file), then run `python3 game/build_game.py` to embed the sprites; it writes both `game/ho-ho-ko-v2.html` and `docs/index.html` (the GitHub Pages copy). What it does:
 - Opponents wander the ring with their walk/step/march/bounce frames and Santa follows them; punching before he has caught up whiffs. Billy weaves away from punches, Krampus teleports (tp1-3), taunts and turns red below half health (phase-2 row).
 - Every attack uses its wind-up frame with the tell baked in (white = block or dodge, red = special, dodge only); Krampus's jabs and Crackjaw's hook get a drawn twinkle at the eyes. Specials: Sam's snowball, Billy's head-butt, Crackjaw's hook, Bjorn's bear hug and ground pound (only once hurt), Krampus's birch whip with its smear frame.
 - The referee walks in, points, blows the whistle for FIGHT!, counts knockdowns beside the fallen fighter with the big count numbers above him, waves off a KO and raises Santa's arm. Santa turns to face the player and jumps for the victory.
@@ -127,7 +127,7 @@ After each real win (except the last) Santa jogs through the snowy night while M
 OPTIONS: Music on/off, Sound FX on/off, Music test (title, fight, Krampus, victory, defeat) and Sound test (punch, big hit, star, bell, knockdown, whistle, Krampus bell). Settings are saved. M / N still toggle music / sound anywhere.
 
 ## Mobile: on-screen NES-style controller
-Desktop plays with the keyboard only. On touch devices (CSS `(hover:none) and (pointer:coarse)`) a classic NES-style controller appears **below the game**: grey body, black face plate, D-pad on the left, OPTIONS and START pills in the middle (with stripes; stacked on narrow phones), red **B** and **A** buttons in light wells on the right. In landscape the game sits in the middle with the D-pad on the left and A/B + OPTIONS/START on the right.
+Desktop plays with the keyboard. On touch devices (CSS `(hover:none) and (pointer:coarse)`) a classic NES-style controller appears **below the game**: grey body, black face plate, D-pad on the left, OPTIONS and START pills in the middle (with stripes; stacked on narrow phones), red **B** and **A** buttons in light wells on the right. In landscape the game sits in the middle with the D-pad on the left and A/B + OPTIONS/START on the right.
 - Every button sends the same key the keyboard would, so the game code has one input path: in a fight **A** = head punch, **B** = body punch, **START** = star uppercut, **OPTIONS** = pause, D-pad ◀ ▶ dodge, ▼ hold to block, ▲ head punch; in menus **A / START** = confirm, **B / OPTIONS** = back or skip, D-pad moves.
 - The D-pad tracks the finger (slide between directions), buttons use pointer capture so several can be held at once (block + punch), a short vibration confirms each press where supported.
 - On-screen prompts name the right buttons on touch (PRESS START, B: SKIP, PRESS OPTIONS TO RESUME, A: OK / B: BACK); the M / N hint is hidden.
@@ -172,9 +172,11 @@ Before tuning every bot (including the masher) beat the first five, mostly in un
 
 ## The v1 prototype
 
-`prototype/v1-prototype.html` is the first, single-file playable version (shapes drawn in code, not sprites, plus mobile touch buttons that are no longer wanted). Its Web Audio engine, songs, sound effects and fight logic are worth reusing when splitting the rebuild into modules.
+`prototype/v1-prototype.html` is the first, single-file playable version (shapes drawn in code, not sprites, plus old touch buttons since replaced by the NES controller). Kept for reference only; everything worth keeping has moved into v2.
 
-## Suggested structure for the rebuild
+## Possible modular structure (not started)
+
+The game lives in one template file. If it ever grows past that, this was the planned split into ES modules (they need a static server, e.g. `python3 -m http.server`, since ES modules and `fetch()` don't work from `file://`):
 
 ```
 index.html
@@ -188,5 +190,3 @@ src/scenes/*.js      title (menu), options, password, story, map, intro (VS), co
 assets/sprites/      generated sheets + manifest.json
 tools/sprites/       Python sprite generators
 ```
-
-Serve locally with any static server (e.g. `python3 -m http.server`), since ES modules and `fetch()` don't work from `file://`.
