@@ -10,7 +10,7 @@ To release: collect changes under `## Unreleased`, rename it to `## X.Y.Z – YY
 The release workflow builds and tests the game, publishes it to GitHub Pages and creates a GitHub Release with
 this section as the notes and the single-file game attached.
 
-## Unreleased
+## 1.0.1 – 2026-12-21
 
 - The circuits are now called the Snowflake Circuit and the North Pole Circuit. Your passwords still work.
 - Added licence information: the code is MIT, the art, characters and story are CC BY-NC 4.0.
