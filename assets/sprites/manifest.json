@@ -1,0 +1,398 @@
+{
+  "santa": {
+    "file": "santa.png",
+    "frameW": 80,
+    "frameH": 120,
+    "frames": [
+      "idle1",
+      "idle2",
+      "bodyL",
+      "bodyR",
+      "headL",
+      "headR",
+      "block",
+      "duck",
+      "dodgeL",
+      "dodgeR",
+      "hurt",
+      "tired",
+      "down1",
+      "down2",
+      "getup",
+      "starwind",
+      "star",
+      "win1",
+      "win2",
+      "win3",
+      "win4"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "gus": {
+    "file": "gus.png",
+    "frameW": 80,
+    "frameH": 104,
+    "frames": [
+      "idle1",
+      "idle2",
+      "wind",
+      "punch",
+      "hurt",
+      "dizzy",
+      "walk1",
+      "walk2",
+      "walk3",
+      "kd1",
+      "kd2",
+      "down1",
+      "down2",
+      "up1",
+      "up2"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "sam": {
+    "file": "sam.png",
+    "frameW": 96,
+    "frameH": 112,
+    "frames": [
+      "idle1",
+      "idle2",
+      "wind",
+      "punch",
+      "hurt",
+      "dizzy",
+      "swind",
+      "throw",
+      "walk1",
+      "walk2",
+      "walk3",
+      "kd1",
+      "kd2",
+      "down1",
+      "down2",
+      "up1",
+      "up2"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "billy": {
+    "file": "billy.png",
+    "frameW": 96,
+    "frameH": 120,
+    "frames": [
+      "idle1",
+      "idle2",
+      "wind",
+      "punch",
+      "hurt",
+      "dizzy",
+      "bwind",
+      "butt",
+      "dodgeL",
+      "dodgeR",
+      "step1",
+      "step2",
+      "step3",
+      "kd1",
+      "kd2",
+      "down1",
+      "down2",
+      "up1",
+      "up2"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "crackjaw": {
+    "file": "crackjaw.png",
+    "frameW": 96,
+    "frameH": 128,
+    "frames": [
+      "idle1",
+      "idle2",
+      "wind",
+      "jabL",
+      "jabR",
+      "hook",
+      "block",
+      "hurt",
+      "dizzy",
+      "march1",
+      "march2",
+      "march3",
+      "kd1",
+      "kd2",
+      "down1",
+      "down2",
+      "up1",
+      "up2"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "bjorn": {
+    "file": "bjorn.png",
+    "frameW": 128,
+    "frameH": 136,
+    "frames": [
+      "idle1",
+      "idle2",
+      "wind",
+      "punch",
+      "hugwind",
+      "hug",
+      "poundwind",
+      "pound",
+      "hurt",
+      "dizzy",
+      "walk1",
+      "walk2",
+      "walk3",
+      "kd1",
+      "kd2",
+      "down1",
+      "down2",
+      "up1",
+      "up2"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "krampus": {
+    "file": "krampus.png",
+    "frameW": 128,
+    "frameH": 144,
+    "frames": [
+      "idle1",
+      "idle2",
+      "idle3",
+      "idle4",
+      "step1",
+      "step2",
+      "step3",
+      "sw1",
+      "sw2",
+      "sw3",
+      "jabL",
+      "jabR",
+      "tp1",
+      "tp2",
+      "tp3",
+      "hurt",
+      "dizzy",
+      "taunt",
+      "kd1",
+      "kd2",
+      "down1",
+      "down2",
+      "up1",
+      "up2"
+    ],
+    "rows": [
+      "phase1",
+      "phase2"
+    ]
+  },
+  "referee": {
+    "file": "referee.png",
+    "frameW": 64,
+    "frameH": 88,
+    "frames": [
+      "idle1",
+      "idle2",
+      "walk1",
+      "walk2",
+      "walk3",
+      "fight",
+      "countup",
+      "countdown",
+      "point",
+      "ko1",
+      "ko2",
+      "raise"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "count_numbers": {
+    "file": "count_numbers.png",
+    "frameW": 32,
+    "frameH": 24,
+    "frames": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "10"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "mrsclaus": {
+    "file": "mrsclaus.png",
+    "frameW": 88,
+    "frameH": 80,
+    "frames": [
+      "neutral_closed",
+      "neutral_half",
+      "neutral_open",
+      "happy_closed",
+      "happy_half",
+      "happy_open",
+      "worried_closed",
+      "worried_half",
+      "worried_open",
+      "stern_closed",
+      "stern_half",
+      "stern_open",
+      "neutral_blink",
+      "happy_blink",
+      "worried_blink",
+      "stern_blink",
+      "neutral_look",
+      "happy_wink"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "portraits": {
+    "file": "portraits.png",
+    "frameW": 88,
+    "frameH": 80,
+    "frames": [
+      "gus_still",
+      "gus_talk",
+      "sam_still",
+      "sam_talk",
+      "billy_still",
+      "billy_talk",
+      "crackjaw_still",
+      "crackjaw_talk",
+      "bjorn_still",
+      "bjorn_talk",
+      "krampus_still",
+      "krampus_talk"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "sleigh": {
+    "file": "sleigh.png",
+    "frameW": 136,
+    "frameH": 60,
+    "frames": [
+      "santa1",
+      "santa2",
+      "krampus1",
+      "krampus2",
+      "parked"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "story_bg": {
+    "file": "story_bg.png",
+    "frameW": 256,
+    "frameH": 240,
+    "frames": [
+      "workshop",
+      "sky"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "titlegloves": {
+    "file": "titlegloves.png",
+    "frameW": 136,
+    "frameH": 128,
+    "frames": [
+      "red",
+      "blue"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "jog": {
+    "file": "jog.png",
+    "frameW": 48,
+    "frameH": 64,
+    "frames": [
+      "run1",
+      "run2",
+      "run3",
+      "run4"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "sled": {
+    "file": "sled.png",
+    "frameW": 80,
+    "frameH": 56,
+    "frames": [
+      "sled1",
+      "sled2"
+    ],
+    "rows": [
+      "normal"
+    ]
+  },
+  "arena": {
+    "file": "arena.png",
+    "frameW": 256,
+    "frameH": 240,
+    "frames": [
+      "frame1",
+      "frame2"
+    ],
+    "rows": [
+      "normal"
+    ],
+    "backdrop": "0C",
+    "palettes": [
+      [
+        "0F",
+        "0A",
+        "1C"
+      ],
+      [
+        "30",
+        "21",
+        "11"
+      ],
+      [
+        "16",
+        "30",
+        "1A"
+      ],
+      [
+        "28",
+        "16",
+        "1A"
+      ]
+    ]
+  }
+}
