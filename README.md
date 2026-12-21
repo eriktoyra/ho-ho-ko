@@ -53,3 +53,10 @@ Every version is a git tag (`v1.0.0`) with a section in [CHANGELOG.md](CHANGELOG
 2. `git tag vX.Y.Z && git push origin vX.Y.Z`
 
 The [release workflow](.github/workflows/release.yml) then builds and tests the game, publishes it to GitHub Pages and creates a GitHub Release with the single-file game attached for offline play. Downloads of every version are on the [Releases page](https://github.com/eriktoyra/ho-ho-ko/releases).
+
+## Licence
+
+- **Code** (game engine, build, test and release scripts): [MIT](LICENSE).
+- **Art, characters and story** (sprites and the generators that draw them, portraits, backgrounds, the bitmap font, dialogue): [CC BY-NC 4.0](LICENSE-ART.md). Share and remix them with credit, but not commercially.
+
+The Christmas songs are in the public domain.
