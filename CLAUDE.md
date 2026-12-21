@@ -7,7 +7,7 @@ An 8-bit Christmas boxing game in the spirit of NES Punch-Out!!. The player is S
 - **Name:** Ho-Ho-K.O! (exact spelling).
 - **Platform:** browser. Desktop plays with the keyboard; on touch devices an on-screen NES-style controller appears (see Mobile). Gamepad support welcome but not built yet.
 - **Tech:** plain HTML, CSS and JavaScript. No game framework (Phaser etc. was considered and rejected as overkill). One `<canvas>` at 256×240 internal resolution, scaled up with nearest-neighbour (`image-rendering: pixelated`, integer scale where possible).
-- **Hosting:** GitHub repo `eriktoyra/ho-ho-ko` (public). GitHub Pages serves `main` → `/docs` at https://eriktoyra.github.io/ho-ho-ko/. `docs/index.html` is a copy of the built game, written by `game/build_game.py`, so rebuild and commit it after every change to go live. Link previews and the tab icon: `assets/social/og.png` (1200×630, the title screen at 3× with a tagline) and `assets/social/favicon.png` (a 16×16 red glove at 2×), rendered from the built game by `node tools/social/capture.mjs` (headless Chrome; set `HHKO_TMP` to a writable folder if the sandbox blocks the system temp). The build embeds the favicon and copies `og.png` to `docs/`; the Open Graph/Twitter tags in the template point at the Pages URL.
+- **Hosting:** GitHub repo `eriktoyra/ho-ho-ko` (public), played at https://eriktoyra.github.io/ho-ho-ko/. GitHub Pages is deployed by `.github/workflows/release.yml` **only when a release tag is pushed** (see Releases); pushes to `main` just build and smoke-test. Link previews and the tab icon: `assets/social/og.png` (1200×630, the title screen at 3× with a tagline) and `assets/social/favicon.png` (a 16×16 red glove at 2×), rendered from the built game by `node tools/social/capture.mjs`; rerun it only if the title screen changes. The build embeds the favicon; the workflow copies `og.png` next to the page, which the Open Graph/Twitter tags in the template point at.
 - **Original characters only.** No copyrighted characters (an early request for the Grinch was replaced by Krampus).
 - **Front-on fighters.** A three-quarter angled variant was tested and rejected because it made animation harder. All opponents face the player straight on.
 
@@ -70,7 +70,7 @@ To change a sprite, edit the generator (`gus.py`, `sam.py`, `billy.py`, `crack.p
 
 ## v2 game (working build)
 
-`game/ho-ho-ko-v2.html` is **the game**: a complete single-file build that uses the real sprite sheets, the North Pole Arena and the referee: one page, plain JS, no modules, so it also opens straight from `file://`. Edit `game/template.html` (never the built file), then run `python3 game/build_game.py` to embed the sprites; it writes both `game/ho-ho-ko-v2.html` and `docs/index.html` (the GitHub Pages copy). What it does:
+`game/ho-ho-ko-v2.html` is **the game**: a complete single-file build that uses the real sprite sheets, the North Pole Arena and the referee: one page, plain JS, no modules, so it also opens straight from `file://`. It is a build output (git-ignored): edit `game/template.html`, then run `python3 game/build_game.py` to embed the sprites, favicon and version. `node tools/ci/smoke.mjs` loads the build in headless Chrome and checks the title and a fight run without errors (the workflow runs it too). What it does:
 - Opponents wander the ring with their walk/step/march/bounce frames and Santa follows them; punching before he has caught up whiffs. Billy weaves away from punches, Krampus teleports (tp1-3), taunts and turns red below half health (phase-2 row).
 - Every attack uses its wind-up frame with the tell baked in (white = block or dodge, red = special, dodge only); Krampus's jabs and Crackjaw's hook get a drawn twinkle at the eyes. Specials: Sam's snowball, Billy's head-butt, Crackjaw's hook, Bjorn's bear hug and ground pound (only once hurt), Krampus's birch whip with its smear frame.
 - The referee walks in, points, blows the whistle for FIGHT!, counts knockdowns beside the fallen fighter with the big count numbers above him, waves off a KO and raises Santa's arm. Santa turns to face the player and jumps for the victory.
@@ -78,6 +78,13 @@ To change a sprite, edit the generator (`gus.py`, `sam.py`, `billy.py`, `crack.p
 - VS screen: the opponent's close-up portrait talks while their quote types out (a punch skips the typing, the next goes on). Then Santa's corner: Mrs. Claus gives the game plan before every fight, so she is seen even when a fight ends in round 1.
 - Between rounds, Mrs. Claus's portrait talks while her tip types out, with a mood that follows the fight.
 - Knockdowns use each opponent's own fall, down loop and get-up frames (see Knockdowns).
+
+## Releases
+- Versions are `MAJOR.MINOR.PATCH` and live only in git tags (`v1.0.0`); there is no version file. PATCH = fixes and balance, MINOR = features or content that keep old passwords and saves working, MAJOR = breaks passwords or saves (e.g. a new password format) or a big new chunk of game. Keep `pwEncode/pwDecode` compatible within a major version.
+- `build_game.py` stamps the version from `git describe` into `const VER` (`1.0.0` on a tag, `1.0.0-3-gabc1234[-dirty]` between releases, `dev` without tags; `VERSION=` overrides). It shows in grey at the bottom right of the title screen and as a VERSION line at the end of the staff roll.
+- `CHANGELOG.md` has one player-facing section per version, headed `## X.Y.Z – YYYY-MM-DD`.
+- To release: add the CHANGELOG section, commit and push `main`, then `git tag vX.Y.Z && git push origin vX.Y.Z`. The workflow checks the tag is on `main` and has a CHANGELOG section, builds, smoke-tests, deploys Pages and creates a GitHub Release with the notes and `ho-ho-ko-X.Y.Z.html` attached. The `github-pages` environment allows deployments from `main` and `v*` tags.
+- Headless Chrome helper for scripts: `tools/chrome.mjs` (`CHROME` = browser binary, `HHKO_TMP` = writable temp folder if a sandbox blocks the system one, `CI` adds `--no-sandbox`).
 
 ## Knockdowns (all opponents)
 

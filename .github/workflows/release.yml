@@ -1,0 +1,102 @@
+# Builds and smoke-tests the game on every push to main and every pull request.
+# A tag vX.Y.Z (on main, with a "## X.Y.Z" section in CHANGELOG.md) also deploys it to GitHub Pages
+# and creates a GitHub Release with those notes and the single-file game attached.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tags and history, for git describe
+
+      - name: Check the release tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+          python3 tools/release/notes.py "$GITHUB_REF_NAME" > release-notes.md
+
+      - name: Build
+        id: build
+        run: |
+          python3 game/build_game.py
+          echo "version=$(git describe --tags --match 'v[0-9]*' --always | sed 's/^v//')" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Smoke test
+        env:
+          CHROME: google-chrome
+          WANT: ${{ startsWith(github.ref, 'refs/tags/v') && steps.build.outputs.version || '' }}
+        run: node tools/ci/smoke.mjs game/ho-ho-ko-v2.html $WANT
+
+      - name: Assemble the site
+        run: |
+          mkdir -p _site
+          cp game/ho-ho-ko-v2.html _site/index.html
+          cp assets/social/og.png _site/og.png
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v5
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          path: _site
+
+      - uses: actions/upload-artifact@v7
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: release
+          path: |
+            game/ho-ho-ko-v2.html
+            release-notes.md
+
+  deploy:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          cp game/ho-ho-ko-v2.html "ho-ho-ko-$VERSION.html"
+          gh release create "$GITHUB_REF_NAME" "ho-ho-ko-$VERSION.html" \
+            --repo "$GITHUB_REPOSITORY" --title "Ho-Ho-K.O! $VERSION" --notes-file release-notes.md

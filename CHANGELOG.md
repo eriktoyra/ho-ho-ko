@@ -1,0 +1,23 @@
+# Changelog
+
+What changed in each release of Ho-Ho-K.O!, written for players. Versions follow `MAJOR.MINOR.PATCH`:
+
+- **PATCH** (1.0.1): bug fixes, balance tweaks, text fixes.
+- **MINOR** (1.1.0): new features or content that keep old passwords and saves working.
+- **MAJOR** (2.0.0): anything that breaks old passwords or saves, or a big new chunk of game.
+
+To release: add a section below headed `## X.Y.Z – YYYY-MM-DD`, commit, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
+The release workflow builds and tests the game, publishes it to GitHub Pages and creates a GitHub Release with
+this section as the notes and the single-file game attached.
+
+## 1.0.0 – 2026-12-21
+
+The first release.
+
+- Fight your way up the North Pole League as Santa: Gingerbread Gus, Snowball Sam and Billy Yule in the Minor Circuit, then Captain Crackjaw, Big Bjorn and Krampus in the World Circuit.
+- Every opponent has a trick to spot and punish, and Mrs. Claus has a tip for each fight.
+- Elf referee with knockdown counts, K.O., T.K.O. and points decisions.
+- Story prologue and ending, credits and Santa's Record.
+- Three chances per circuit and a 10-digit password to continue.
+- Chiptune Christmas music and sound effects, with options to turn them off.
+- Play with the keyboard on desktop, or the on-screen NES-style controller on phones and tablets.

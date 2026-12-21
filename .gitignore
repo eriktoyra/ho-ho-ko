@@ -1,0 +1,4 @@
+# build output: python3 game/build_game.py
+game/ho-ho-ko-v2.html
+_site/
+.DS_Store
