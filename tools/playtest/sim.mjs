@@ -1,7 +1,7 @@
 // Dependency-free runner for the bot play-tester: same bots and output as sim.js, but drives headless Chrome
 // through tools/chrome.mjs instead of Playwright (Node 22+, no npm packages).
 //   node tools/playtest/sim.mjs [fights per opponent=40] [profiles e.g. good,avg]
-// Env: GAME = path to another build, PORT = Chrome debugging port (default 9333; give each parallel run its own),
+// Env: GAME = path to another build (Chrome picks a free port, so parallel runs are fine),
 // HHKO_TMP / CHROME as for tools/chrome.mjs. The bot logic is read from sim.js, so the two never drift apart.
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -17,7 +17,7 @@ const botFn = src.slice(a, b);
 const N = +process.argv[2] || 40, ONLY = process.argv[3] || null;
 const TUNE = JSON.parse(readFileSync(here + '/tune.json', 'utf8'));
 const game = resolve(process.env.GAME || here + '/../../game/ho-ho-ko-v2.html');
-const page = await openPage('file://' + game + '#test', { port: +process.env.PORT || 9333 });
+const page = await openPage('file://' + game + '#test');
 try {
   await page.waitFor('window.__hh');
   await sleep(800);
