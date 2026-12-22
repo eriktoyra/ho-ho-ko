@@ -121,6 +121,7 @@ New states: `trick` (with per-opponent frames) and `stun` (dizzy frame, every pu
 ## Opponents talk back
 - Between rounds the opponent taunts first (his talking portrait, `taunts[round-1]`), then Mrs. Claus gives her tip.
 - In the fight, a speech box with his head pops up under the HUD when he knocks Santa down (`kdLine`) and when he gets back up (`upLine`).
+- Round information always wins (`bannerUp()`): while ROUND n / GET READY / FIGHT!, DOWN!, ROUND OVER or the K.O./decision banner is up, the speech box and floating words are cut and not drawn. The `upLine` waits until FIGHT! is gone; the `kdLine` is cut when Santa gets up or the fight ends; nothing carries into the next round. Taunts and tricks don't start in the last 1.6 s of a round. The count numbers (y=68) and MASH PUNCH box (y=118) sit below the speech box.
 
 ## Career: circuits, chances, password
 - **Snowflake Circuit**: Gus, Sam, Billy. **North Pole Circuit**: Crackjaw, Bjorn, Krampus. (Renamed in 1.0.1 from names that echoed an existing game; keep names and text original.)

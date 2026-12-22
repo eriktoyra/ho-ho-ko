@@ -379,8 +379,8 @@ function upOpp(dt){const o=F.o,d=F.d,sp=o.rage?(d.rageSp||1.3):1;o.t-=dt*sp;if(o
     case'idle':{o.mt-=dt;if(o.mt<=0){o.tx=rnd(-d.range,d.range);o.mt=rnd(.7,1.8)}
       const dx=o.tx-o.x;if(Math.abs(dx)>1.5){o.x+=Math.sign(dx)*Math.min(Math.abs(dx),d.speed*sp*dt);o.moving=true}else o.moving=false;
       if(d.tp&&Math.random()<d.tp*dt&&o.t>.5){o.st='tp';o.t=.95;o.tpDone=0;sfx('poof');break}
-      if(d.taunt&&Math.random()<d.taunt*dt&&o.t>.8){o.st='taunt';o.t=1.1;pop('TAUNT!','#ffb3c0',128,56);break}
-      if(d.trick&&!(o.tcd>0)&&o.t>.5&&(d.id!='krampus'||o.rage)&&Math.random()<d.trick*dt){startTrick();break}
+      if(d.taunt&&F.time>1.6&&Math.random()<d.taunt*dt&&o.t>.8){o.st='taunt';o.t=1.1;pop('TAUNT!','#ffb3c0',128,56);break}
+      if(d.trick&&!(o.tcd>0)&&o.t>.5&&F.time>1.6&&(d.id!='krampus'||o.rage)&&Math.random()<d.trick*dt){startTrick();break}
       if(o.t<=0)startAtk();break}
     case'wind':if(o.t<=0){if(o.feint){o.feint=false;o.st='idle';o.t=rnd(.25,.5);pop('FAKE!','#ffe066',128,56)}else{o.st='atk';o.t=o.at=o.m.smear?.26:.2;resolveAtk()}}break;
     case'atk':if(o.t<=0){if(o.next=='stun'){o.st='stun';o.t=2.6;F.shake=.3;sfx('big');pop('INTO THE ROPES!','#ffe066',128,56)}else if(o.next=='rec'){o.st='rec';o.t=d.dz}else if(o.next=='combo'){o.combo++;const c=o.combo,a=o.arm;startAtk(.6);o.combo=c;o.arm=a;const p=F.p;if(p.st=='hurt')o.t=o.wt=Math.max(o.t,p.t*(o.rage?(d.rageSp||1.3):1)+.22)}else if(o.next=='idle')toIdle()}break;
@@ -445,7 +445,7 @@ function fightAct(a){const p=F.p;
     if(p.tired>0){sfx('tired');return}
     if(a=='S'){if(p.stars<1){pop('NO STARS YET','#8fb3c0',128,150);return}F.starsUsed=(F.starsUsed||0)+1;p.st='super';p.type='H';p.dur=p.t=.62;p.hitAt=.18;p.done=0;sfx('supr');return}
     p.st='punch';p.type=a;p.side=p.lastSide=-p.lastSide;p.dur=p.t=.26;p.hitAt=.16;p.done=0}}
-function oppDown(){const o=F.o,d=F.d,p=F.p;o.kd++;o.st='down';o.k=0;o.kt=0;F.phase='kdO';F.count=0;F.ct=1.3;p.st='idle';p.ox=0;p.pts+=15;sfx('down');sfx('cheer');
+function oppDown(){const o=F.o,d=F.d,p=F.p;o.kd++;o.st='down';o.k=0;o.kt=0;F.phase='kdO';F.count=0;F.ct=1.3;F.quip=F.quipQ=null;p.st='idle';p.ox=0;p.pts+=15;sfx('down');sfx('cheer');
   if(o.kd>=3)o.upAt=99;else{const r=d.up[o.kd-1];o.upAt=Math.random()<d.stay[o.kd-1]?99:Math.round(rnd(r[0],r[1]))}}
 function santaDown(){const p=F.p;p.kd++;p.kdR=(p.kdR||0)+1;p.st='down';p.k=0;p.mash=0;p.need=8+p.kd*7;p.stars=0;F.phase='kdS';F.count=0;F.ct=1.3;F.o.st='win';sfx('down');F.quip={txt:F.d.kdLine,t:2.8}}
 function finish(how,win){const o=F.o,p=F.p;F.res={how,win};F.phase='end';F.pt=3.6;F.et=0;
@@ -455,13 +455,17 @@ function finish(how,win){const o=F.o,p=F.p;F.res={how,win};F.phase='end';F.pt=3.
   if(win){if(o.st=='down')o.st='ko';else{o.st=how=='DECISION'?'lost':'ko';o.kt=0}p.st='win';p.ox=0;sfx('bell3');sfx('cheer');play('win');if(F.i>=prog){const b=prog;prog=Math.min(6,F.i+1);if(circOf(b)!=circOf(prog)&&prog<6){CAR.losses=0;F.newCirc=1}}}
   else{if(p.st!='down')p.k=0;p.st='down';o.st='win';sfx('bell3');play('lose')}
   save()}
+// Round information (ROUND n / GET READY / FIGHT!, DOWN!, ROUND OVER, K.O. and decision banners) always wins:
+// while a banner is up, opponent quips and floating words are cut, never drawn under or over it.
+function bannerUp(){const ph=F.phase;return ph=='start'||ph=='bell'||ph=='end'||(ph=='kdO'&&F.o.st=='down'&&F.count==0)}
 function upFight(dt){const p=F.p,o=F.o,d=F.d;F.tt+=dt;if(F.quip&&(F.quip.t-=dt)<=0)F.quip=null;
+  if(bannerUp()){F.quip=null;F.pops.length=0}
   F.pops=F.pops.filter(q=>(q.t-=dt)>0);o.kt=(o.kt||0)+dt;if(F.shake>0)F.shake-=dt;if(o.ht>0&&F.phase!='fight')o.ht-=dt;
   switch(F.phase){
-    case'start':F.pt-=dt;if(p.st!='down'){const dx=o.x-p.bx;p.bx+=Math.sign(dx)*Math.min(Math.abs(dx),90*dt)}if(F.pt<=.8&&!F.whis){F.whis=1;sfx('whistle')}if(F.pt<=0){F.phase='fight';F.whis=0}break;
+    case'start':F.pt-=dt;if(p.st!='down'){const dx=o.x-p.bx;p.bx+=Math.sign(dx)*Math.min(Math.abs(dx),90*dt)}if(F.pt<=.8&&!F.whis){F.whis=1;sfx('whistle')}if(F.pt<=0){F.phase='fight';F.whis=0;if(F.quipQ&&F.time>1.2)F.quip=F.quipQ;F.quipQ=null}break;
     case'fight':F.time-=dt;upPlayer(dt);if(F.phase=='fight')upOpp(dt);if(F.phase=='fight'&&F.time<=0){F.time=0;F.phase='bell';F.pt=2;p.st='idle';p.ox=0;p.q=null;o.st='idle';o.moving=false;o.ht=0;sfx('bell')}break;
     case'kdO':o.k+=dt*2.5;{const tx=o.x>0?o.x-90:o.x-80,dx=tx-p.bx;p.bx+=Math.sign(dx)*Math.min(Math.abs(dx),110*dt)}
-      if(o.st=='getup'){F.gt-=dt;if(F.gt<=0){o.hp=Math.round(o.max*d.regain*(1-.25*(o.kd-1)));toIdle(1.4);F.phase='start';F.pt=1.4;F.again=1;F.quip={txt:d.upLine,t:2.4}}break}
+      if(o.st=='getup'){F.gt-=dt;if(F.gt<=0){o.hp=Math.round(o.max*d.regain*(1-.25*(o.kd-1)));toIdle(1.4);F.phase='start';F.pt=1.4;F.again=1;F.quipQ={txt:d.upLine,t:2.4}}break}
       F.ct-=dt;if(F.ct<=0){F.count++;F.ct=.95;sfx('count');
         if(o.kd>=3&&F.count>=2){finish('T.K.O.',true);break}
         if(F.count>=10){finish('K.O.',true);break}
@@ -539,7 +543,7 @@ function drawHUD(){const p=F.p,o=F.o,d=F.d;
   T(String(Math.max(0,p.hearts)),18,21,p.tired>0?'#ff8ab0':'#fff',6);
   for(let i=0;i<3;i++)T('\u2605',44+i*9,21,i<p.stars?'#ffe066':'#0b4058',8,'left',null);
   T('KD '+o.kd,252,21,'#9fe0ff',6,'right')}
-function drawCount(){if(F.count>0&&F.count<=10){const s=SPR.count_numbers,i=F.count-1;g.drawImage(IMG.count_numbers,i*s.fw,0,s.fw,s.fh,Math.round(REF.x-s.fw),62,s.fw*2,s.fh*2)}}
+function drawCount(){if(F.count>0&&F.count<=10){const s=SPR.count_numbers,i=F.count-1;g.drawImage(IMG.count_numbers,i*s.fw,0,s.fw,s.fh,Math.round(REF.x-s.fw),68,s.fw*2,s.fh*2)}}
 
 /* ---------- scenes ---------- */
 let FADE=0;
@@ -557,7 +561,7 @@ function go(s){scene=s;FADE=.3;S={t:0,sel:S.sel||0,opt:0};
   if(s=='password'){S.pw=(prog>0?pwEncode():'0000000000').split('').map(Number);S.cur=0;S.err=0}
   if(s=='options'){S.mi=0;S.si=0}
   if(s=='train'){S.next=OPP[Math.min(prog,5)].name;S.tip=F&&F.newCirc?'Welcome to the North Pole Circuit, dear! Write down your new password.':pick(TRAIN_TIPS);play('title')}}
-function nextRound(){FADE=.3;F.o.tkd=0;F.p.kdR=0;F.round++;F.time=60;F.phase='start';F.pt=2.2;F.again=0;Object.assign(F.p,{st:'idle',ox:0,bx:0,q:null,counter:false});F.o.x=0;F.o.tx=0;toIdle(2.2);REF.x=300;scene='fight';sfx('bell');play(F.d.boss?'boss':'fight')}
+function nextRound(){FADE=.3;F.o.tkd=0;F.quip=F.quipQ=null;F.pops.length=0;F.p.kdR=0;F.round++;F.time=60;F.phase='start';F.pt=2.2;F.again=0;Object.assign(F.p,{st:'idle',ox:0,bx:0,q:null,counter:false});F.o.x=0;F.o.tx=0;toIdle(2.2);REF.x=300;scene='fight';sfx('bell');play(F.d.boss?'boss':'fight')}
 const box=(x,y,w,h,c='#002838',b='#f2c14e')=>{R(x,y,w,h,b);R(x+2,y+2,w-4,h-4,c)};
 const ROWY=i=>32+i*31;
 function big(txt,y,c,sz=16){const w=tw(txt,sz);R(128-w/2-8,y-6,w+16,sz+12,'#002838');R(128-w/2-8,y-6,w+16,2,'#f2c14e');R(128-w/2-8,y+sz+4,w+16,2,'#f2c14e');T(txt,128,y,c,sz,'center')}
@@ -624,11 +628,12 @@ function drawFight(t,dt){const p=F.p,o=F.o,d=F.d;
   g.save();if(F.shake>0)g.translate((Math.random()-.5)*6,(Math.random()-.5)*4);
   drawArena(t);drawOpp(o,d,t);drawRef();drawSanta(p,t);
   g.restore();drawHUD();
-  if(F.quip){box(8,34,240,32,'#002838',d.boss?'#ff5a5a':'#9fe0ff');drawHead(d,12,37,28,26);T(d.short+':',46,38,'#9fe0ff');TW('"'+F.quip.txt+'"',46,48,196,'#fff',8,9)}
-  for(const q of F.pops)T(q.txt,q.x,q.y-(1-q.t)*14,q.c,8,'center');
+  const ban=bannerUp();
+  if(F.quip&&!ban){box(8,34,240,32,'#002838',d.boss?'#ff5a5a':'#9fe0ff');drawHead(d,12,37,28,26);T(d.short+':',46,38,'#9fe0ff');TW('"'+F.quip.txt+'"',46,48,196,'#fff',8,9)}
+  if(!ban)for(const q of F.pops)T(q.txt,q.x,q.y-(1-q.t)*14,q.c,8,'center');
   if(F.phase=='start'){const txt=F.pt>.8?(F.again?'GET READY':'ROUND '+F.round):'FIGHT!';big(txt,52,F.pt>.8?'#fff':'#ffe066')}
   if(F.phase=='kdO'||F.phase=='kdS')drawCount();
-  if(F.phase=='kdS'&&p.kd<3){R(36,90,184,24,'#002838');T('MASH PUNCH TO GET UP!',128,94,(t*4|0)%2?'#ffe066':'#fff',6,'center');R(78,106,100,6,'#001820');R(78,106,100*clamp(p.mash/p.need,0,1),6,'#7dff9a')}
+  if(F.phase=='kdS'&&p.kd<3){R(36,118,184,24,'#002838');T('MASH PUNCH TO GET UP!',128,122,(t*4|0)%2?'#ffe066':'#fff',6,'center');R(78,134,100,6,'#001820');R(78,134,100*clamp(p.mash/p.need,0,1),6,'#7dff9a')}
   if(F.phase=='kdO'&&o.st=='down'&&F.count==0)big('DOWN!',52,'#ffe066');
   if(F.phase=='bell')big('ROUND OVER',52,'#fff',12);
   if(F.phase=='end'){const r=F.res;big(r.how,40,r.win?'#ffe066':'#ff6a6a');R(70,66,116,14,'#002838');T(r.win?'SANTA WINS!':'SANTA LOSES...',128,69,'#fff',8,'center')}
