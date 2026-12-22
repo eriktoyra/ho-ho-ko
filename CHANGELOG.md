@@ -12,6 +12,7 @@ this section as the notes and the single-file game attached.
 
 ## Unreleased
 
+- The story and ending panels no longer show a page counter or a skip hint. Esc (B on touch) still skips.
 - On phones and tablets, holding a button (like ▼ to block) no longer opens the browser's long-press menu, and touches on or around the game and controller no longer scroll or zoom the page. The page still scrolls from the title and the help text.
 
 ## 1.1.0 – 2026-12-22

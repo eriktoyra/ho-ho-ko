@@ -780,7 +780,6 @@ function drawPanel(t,dt){const P=panels(),p=P[S.pi||0];S.pt=(S.pt||0)+dt;
       if(fi>=0)g.drawImage(IMG[key],fi*sp.fw,0,sp.fw,sp.fh,14,164-sp.fh,sp.fw,sp.fh);g.restore();
     box(8,170,240,66,'#f6f1e7',kc?'#7a1020':'#c8102e');T(p.name+':',16,176,'#c8102e',8,'left',null);TW(p.text,16,188,224,'#1a1a2e',8,10,'left',n)}
   else{box(8,170,240,66,'#002838','#f2c14e');TW(p.text,16,178,224,'#fff',8,10,'left',n)}
-  T((S.pi+1)+'/'+P.length,250,4,'#8fb3c0',8,'right');T(BT.back+': SKIP',6,4,'#8fb3c0',8,'left');
   if(!talking&&(t*2|0)%2)T('\u25bc',236,226,p.speaker?'#c8102e':'#ffe066',8,'center',null)}
 function panelAct(a){const p=panels()[S.pi];if(a=='O'){if(S.pt*30<p.text.length)S.pt=p.text.length/30;else{sfx('sel');panelGo(S.pi+1)}}
   if(a=='X'){sfx('sel');panelGo(99)}}
