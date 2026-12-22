@@ -462,8 +462,9 @@ function finish(how,win){const o=F.o,p=F.p;F.res={how,win};F.phase='end';F.pt=3.
 // Round information (ROUND n / GET READY / FIGHT!, DOWN!, ROUND OVER, K.O. and decision banners) always wins:
 // while a banner is up, opponent quips and floating words are cut, never drawn under or over it.
 function bannerUp(){const ph=F.phase;return ph=='start'||ph=='bell'||ph=='end'||(ph=='kdO'&&F.o.st=='down'&&F.count==0)}
-function upFight(dt){const p=F.p,o=F.o,d=F.d;F.tt+=dt;if(F.quip&&(F.quip.t-=dt)<=0)F.quip=null;
-  if(bannerUp()){F.quip=null;F.pops.length=0}
+// clear quips after the phase logic, so the state is clean in the same frame a banner appears
+function upFight(dt){upFightPhase(dt);if(bannerUp()){F.quip=null;F.pops.length=0}}
+function upFightPhase(dt){const p=F.p,o=F.o,d=F.d;F.tt+=dt;if(F.quip&&(F.quip.t-=dt)<=0)F.quip=null;
   F.pops=F.pops.filter(q=>(q.t-=dt)>0);o.kt=(o.kt||0)+dt;if(F.shake>0)F.shake-=dt;if(o.ht>0&&F.phase!='fight')o.ht-=dt;
   switch(F.phase){
     case'start':F.pt-=dt;if(p.st!='down'){const dx=o.x-p.bx;p.bx+=Math.sign(dx)*Math.min(Math.abs(dx),90*dt)}if(F.pt<=.8&&!F.whis){F.whis=1;sfx('whistle')}if(F.pt<=0){F.phase='fight';F.whis=0;if(F.quipQ&&F.time>1.2)F.quip=F.quipQ;F.quipQ=null}break;
