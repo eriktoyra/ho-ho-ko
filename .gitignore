@@ -2,3 +2,5 @@
 game/ho-ho-ko-v2.html
 _site/
 .DS_Store
+# agent worktrees
+.claude/worktrees/

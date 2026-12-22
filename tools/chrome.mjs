@@ -4,16 +4,18 @@
 // Env: CHROME = browser binary (default: macOS Google Chrome), HHKO_TMP = folder for the throwaway profile
 // (defaults to the system temp; set it if a sandbox blocks that), CI = add --no-sandbox (GitHub's Ubuntu runners need it).
 import { spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-export async function openPage(url, { port = 9333 } = {}) {
+// Chrome picks a free debugging port (port 0) and writes it to DevToolsActivePort in the profile, so several
+// scripts can run at once without clashing.
+export async function openPage(url) {
   const profile = mkdtempSync(join(process.env.HHKO_TMP || tmpdir(), 'hhko-chrome-'));
-  const args = ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
+  const args = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
     '--no-first-run', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--window-size=1024,960'];
   if (process.env.CI) args.push('--no-sandbox');
   const chrome = spawn(CHROME, [...args, 'about:blank'], { stdio: 'ignore' });
@@ -21,7 +23,10 @@ export async function openPage(url, { port = 9333 } = {}) {
   try {
     let targets;
     for (let i = 0; i < 75 && !targets; i++) {
-      try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(200); }
+      try {
+        const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0];
+        targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+      } catch { await sleep(200); }
     }
     if (!targets) throw new Error(`Chrome did not open its debugging port (CHROME=${CHROME})`);
     const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);

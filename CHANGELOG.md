@@ -10,6 +10,12 @@ To release: collect changes under `## Unreleased`, rename it to `## X.Y.Z – YY
 The release workflow builds and tests the game, publishes it to GitHub Pages and creates a GitHub Release with
 this section as the notes and the single-file game attached.
 
+## Unreleased
+
+- No more text running outside its frame: a few lines (a tip, two in-ring taunts, the training and result lines when you reach the North Pole Circuit, and one prologue panel) were shortened to fit.
+- Opponent taunts and shouted words no longer cover round information: GET READY, FIGHT!, DOWN!, ROUND OVER and the K.O. banners always show clearly. Opponents no longer start a taunt or trick in the last seconds of a round, and a get-up taunt waits until FIGHT! has gone.
+- The knockdown count numbers and the MASH PUNCH box no longer overlap.
+
 ## 1.0.1 – 2026-12-21
 
 - The circuits are now called the Snowflake Circuit and the North Pole Circuit. Your passwords still work.
