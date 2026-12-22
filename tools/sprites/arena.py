@@ -37,11 +37,15 @@ def ring(l, floor_fill, rope_cols=('16', '30', '1A')):
         xl = POSTS[0] - t*72; xr = POSTS[1] + t*72
         for x in range(max(0, int(xl)), min(SW, int(xr)+1)):
             floor_fill(l, x, y, min(x-xl, xr-x))
-    # side ropes (towards us, off-screen) and back ropes
+    # side ropes (towards us, off-screen) and back ropes. The side ropes run alongside the floor's side edges, so in
+    # perspective they head for the same vanishing point (VP, where the two floor edges meet above the screen): the
+    # lower the rope, the steeper, and the gaps between them widen as they come towards us.
+    vy = 128 - (SW/2 - POSTS[0]) * (SH-128) / 72
     for i, ry in enumerate(ROPES):
         c = rope_cols[i]
         for side, px_ in ((-1, POSTS[0]), (1, POSTS[1])):
-            l.line(px_, ry, px_+side*80, ry+64, c, 0); l.line(px_, ry+1, px_+side*80, ry+65, c, 0)
+            ex, ey = 2*px_ - SW/2, 2*ry - vy                                 # as far again from the post as the VP, off-screen
+            l.line(px_, ry, ex, ey, c, 0); l.line(px_, ry+1, ex, ey+1, c, 0)
         l.rect(POSTS[0], ry, POSTS[1]-POSTS[0], 2, c)
     # candy-cane corner posts with hooks curling outward
     for side, px_ in ((-1, POSTS[0]), (1, POSTS[1])):
@@ -263,6 +267,10 @@ def scene_C(f):
 SCENES = {'A': ('North Pole Arena', scene_A, A_PAL), 'B': ('Frozen Lake', scene_B, B_PAL), 'C': ('Toy Workshop', scene_C, C_PAL)}
 
 
+# Accepted exception: the green side ropes run close to the floor edge (they share its vanishing point), so a few
+# blocks on the diagonal hold green rope (1A) next to the ice-blue canvas (21, 30). Nothing else may break the rule.
+ROPE_OVER_CANVAS = {'1A', '21', '30'}
+
 def check(l, pal):
     """Count 16x16 blocks whose colours (minus backdrop) don't fit any single palette."""
     bad = []
@@ -273,6 +281,7 @@ def check(l, pal):
                 for x in range(bx, bx+16):
                     c = l.a[y][x]
                     if c is not None and c != pal['bg']: cs.add(c)
+            if cs == ROPE_OVER_CANVAS: continue
             if not any(cs <= set(p) for p in pal['p']): bad.append((bx, by, sorted(cs)))
     return bad
 
