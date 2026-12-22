@@ -10,6 +10,10 @@ To release: collect changes under `## Unreleased`, rename it to `## X.Y.Z – YY
 The release workflow builds and tests the game, publishes it to GitHub Pages and creates a GitHub Release with
 this section as the notes and the single-file game attached.
 
+## Unreleased
+
+- On phones and tablets, holding a button (like ▼ to block) no longer opens the browser's long-press menu, and touches on or around the game and controller no longer scroll or zoom the page. The page still scrolls from the title and the help text.
+
 ## 1.1.0 – 2026-12-22
 
 - No more text running outside its frame: a few lines (a tip, two in-ring taunts, the training and result lines when you reach the North Pole Circuit, and one prologue panel) were shortened to fit.

@@ -79,7 +79,11 @@ kbd{font:10px "Press Start 2P",monospace;background:#f6f1e7;color:#0b1d26;border
 @media (hover:none) and (pointer:coarse){
   .pad{display:flex}.pad-help{display:grid}.kb{display:none}
   .band{padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px))}
-  .top{padding-block:10px 0}.stage{padding-block:8px 16px}
+  .top{padding-block:10px 0}.stage{padding-block:8px 28px}
+  /* the whole game area (screen, controller and the gaps round them) is for play: no scrolling, zooming,
+     text selection, long-press menus or callouts; the page still scrolls from the header and the help below */
+  html{overscroll-behavior:none}
+  .stage{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   .cab{padding:6px;border-radius:16px}.in{padding:6px;border-radius:12px}
   canvas{max-height:62vh}
 }
@@ -892,7 +896,13 @@ addEventListener('keyup',e=>{const k=e.key.length==1?e.key.toLowerCase():e.key,a
   dp.addEventListener('pointerdown',e=>{e.preventDefault();try{dp.setPointerCapture(e.pointerId)}catch(_){}track(e)});
   dp.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType=='touch')track(e)});
   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>dp.addEventListener(n,()=>setDir(null)));
-  pad.addEventListener('contextmenu',e=>e.preventDefault())}
+  pad.addEventListener('contextmenu',e=>e.preventDefault());
+  /* touch-action alone doesn't stop every long-press menu, loupe or scroll (iOS), so cancel the touch itself
+     anywhere in the game area. Pointer events still fire, so the buttons and the screen keep working. */
+  const stage=document.querySelector('.stage'),no=e=>{if(e.cancelable)e.preventDefault()};
+  if(matchMedia('(hover:none) and (pointer:coarse)').matches){
+    ['touchstart','touchmove'].forEach(n=>stage.addEventListener(n,no,{passive:false}));
+    ['contextmenu','selectstart','dragstart'].forEach(n=>stage.addEventListener(n,no))}}
 cv.addEventListener('pointerdown',e=>{au();const r=cv.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H),x=(e.clientX-r.left-(r.width-W*s)/2)/s,y=(e.clientY-r.top-(r.height-H*s)/2)/s;
   if(scene=='fight'){if(paused)setPause(false);else if(F.phase=='kdS')fightAct('O');return}
   if(scene=='map'){for(let i=0;i<6;i++){const ry=ROWY(i);if(y>=ry&&y<ry+28){if(i<=prog){if(S.sel==i){sfx('sel');go('intro')}else{S.sel=i;sfx('sel')}}return}}return}

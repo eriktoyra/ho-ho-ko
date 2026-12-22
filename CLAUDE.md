@@ -146,6 +146,7 @@ Desktop plays with the keyboard. On touch devices (CSS `(hover:none) and (pointe
 - Every button sends the same key the keyboard would, so the game code has one input path: in a fight **A** = head punch, **B** = body punch, **START** = star uppercut, **OPTIONS** = pause, D-pad ◀ ▶ dodge, ▼ hold to block, ▲ head punch; in menus **A / START** = confirm, **B / OPTIONS** = back or skip, D-pad moves.
 - The D-pad tracks the finger (slide between directions), buttons use pointer capture so several can be held at once (block + punch), a short vibration confirms each press where supported.
 - On-screen prompts name the right buttons on touch (PRESS START, B: SKIP, PRESS OPTIONS TO RESUME, A: OK / B: BACK); the M / N hint is hidden.
+- The whole game area (`.stage`: screen, controller and the gaps round them) is play-only on touch: `touch-action:none`, no selection or callouts, and non-passive `touchstart`/`touchmove` handlers that cancel the touch (iOS ignores touch-action for some long-press menus). Pointer events still fire, so the buttons and canvas taps work. The page scrolls only from the header and the help below.
 - The page has a `width=device-width` viewport meta so the standalone HTML works on phones; the "How to play" list switches to controller buttons on touch.
 
 ## NES presentation rules (applied everywhere)

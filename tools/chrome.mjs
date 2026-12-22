@@ -51,6 +51,6 @@ export async function openPage(url) {
       for (let t = 0; t < ms; t += 100) { await sleep(100); if (await evaluate(`!!(${expr})`)) return true; }
       throw new Error(`timed out waiting for: ${expr}`);
     };
-    return { evaluate, waitFor, errors, close: async () => { ws.close(); await close(); } };
+    return { evaluate, waitFor, send, errors, close: async () => { ws.close(); await close(); } };
   } catch (e) { await close(); throw e; }
 }
