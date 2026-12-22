@@ -48,6 +48,11 @@ jobs:
           WANT: ${{ startsWith(github.ref, 'refs/tags/v') && steps.build.outputs.version || '' }}
         run: node tools/ci/smoke.mjs game/ho-ho-ko-v2.html $WANT
 
+      - name: Text-fit check
+        env:
+          CHROME: google-chrome
+        run: node tools/ci/textfit.mjs game/ho-ho-ko-v2.html
+
       - name: Assemble the site
         run: |
           mkdir -p _site

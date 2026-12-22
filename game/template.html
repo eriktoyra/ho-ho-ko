@@ -174,13 +174,17 @@ const TOUCH=matchMedia('(hover:none) and (pointer:coarse)').matches;
 const BT=TOUCH?{ok:'START',back:'B',pause:'OPTIONS'}:{ok:'ENTER',back:'ESC',pause:'P'};
 const tsc=sz=>sz>=24?3:sz>=12?2:1;
 const tw=(s,sz=8)=>norm(s).length*8*tsc(sz);
+// REC (test hook only): when set, every box and text drawn is recorded so tools/ci/textfit.mjs can check texts fit their frames
+let REC=null;
 function T(s,x,y,c='#fff',sz=8,al='left',sh='#000'){s=norm(s);const k=tsc(sz),w=s.length*8*k,x0=Math.round(al=='center'?x-w/2:al=='right'?x-w:x),y0=Math.round(y);
+  if(REC&&!REC.tw)REC.push({s,x:x0,y:y0,w,h:8*k,sh:sh?k:0,id:REC.length});
   const draw=(cc,d)=>{const a=gtint(cc);let i=0;for(const ch of s){if(ch!=' ')g.drawImage(a,GI[ch]*8,0,8,8,x0+i*8*k+d,y0+d,8*k,8*k);i++}};
   if(sh)draw(sh,k);draw(c,0)}
 // word-wrapped text; rev = how many characters to reveal (typewriter), wrapped on the full text so words never jump lines
 function TW(s,x,y,mw,c='#fff',sz=8,lh=10,al='left',rev=1e9){const k=tsc(sz),mc=Math.max(1,Math.floor(mw/(8*k)));lh=Math.max(lh,9*k+1);const sh=c=='#1a1a2e'?null:'#000';
   const lines=[];let line='';for(const w of norm(s).split(' ')){const t=line?line+' '+w:w;if(t.length>mc&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);
-  let yy=y,left=rev;for(const l of lines){if(left<=0)break;T(l.slice(0,left),x,yy,c,sz,al,sh);left-=l.length+1;yy+=lh}return y+lines.length*lh}
+  if(REC){const id=REC.length;lines.forEach((l,i)=>{const w=l.length*8*k;REC.push({s:l,x:Math.round(al=='center'?x-w/2:al=='right'?x-w:x),y:Math.round(y+i*lh),w,h:8*k,sh:sh?k:0,id,mw:mc*8*k})});REC.tw=1}
+  let yy=y,left=rev;for(const l of lines){if(left<=0)break;T(l.slice(0,left),x,yy,c,sz,al,sh);left-=l.length+1;yy+=lh}if(REC)REC.tw=0;return y+lines.length*lh}
 /* NES palette fades: step every colour down the NES palette (no transparency) */
 const NESHEX='7C7C7C 0000FC 0000BC 4428BC 940084 A80020 A81000 881400 503000 007800 006800 005800 004058 000000 000000 000000 BCBCBC 0078F8 0058F8 6844FC D800CC E40058 F83800 E45C10 AC7C00 00B800 00A800 00A844 008888 000000 000000 000000 F8F8F8 3CBCFC 6888FC 9878F8 F878F8 F85898 F87858 FCA044 F8B800 B8F818 58D854 58F898 00E8D8 787878 000000 000000 FCFCFC A4E4FC B8B8F8 D8B8F8 F8B8F8 F8A4C0 F0D0B0 FCE0A8 F8D878 D8F878 B8F8B8 B8F8D8 00FCFC F8D8F8 000000 000000'.split(' ').map(h=>parseInt(h,16));
 const NUSE=NESHEX.map((_,i)=>i).filter(i=>![13,14,29,30,31,46,47,62,63].includes(i));
@@ -291,7 +295,7 @@ const sfx=n=>{if(AU.c&&AU.sfx)try{SFX[n]()}catch(e){}};
    red = special (dodge only), base = damage. */
 const OPP=[
 {id:'gus',name:'Gingerbread Gus',short:'GUS',from:'Bakery Lane',rec:'3-24',quote:"I may be crunchy, but I'm tough as icing!",
- tips:["Gus loves to show off. When he waves you in, punch him right in the face!", "Wait for the twinkle, then dodge. He's slow.", "Every miss leaves him open. Punch away!"],taunts:["You hit like a snowflake, old man!", "I've been baked tougher than you!"],kdLine:"Ha! Crumbled like a cookie!",upLine:"Still crunchy!",
+ tips:["Gus loves to show off. When he waves you in, punch him right in the face!", "Wait for the twinkle, then dodge. He's slow.", "Every miss leaves him open. Punch away!"],taunts:["You hit like a snowflake, old man!", "I've been baked tougher than you!"],kdLine:"Ha! You crumbled!",upLine:"Still crunchy!",
  trick:0.22, hp:105,armor:0,hurtCap:3,ctr:.3,brk:.1,ctrW:.9,wind:[1.15,1.35],idle:[1.7,2.7],dz:1.6,dmg:.6,combo:0,maxC:0,feint:0,open:.55,headOpen:.3,up:[[2,4],[5,8]],stay:[0,.3],regain:.45,feet:160,
  moves:[{w:'wind',a:'punch',base:8}],spec:[],specP:0,
  idleF:['idle1','idle2'],idleR:.45,walkF:['walk1','walk2','walk3','walk2'],walkR:.16,speed:26,range:30},
@@ -301,7 +305,7 @@ const OPP=[
  moves:[{w:'wind',a:'punch',base:8}],spec:[{w:'swind',a:'throw',red:1,base:13,name:'SNOWBALL!'}],specP:.35,
  idleF:['idle1','idle2'],idleR:.5,walkF:['walk1','walk2','walk3','walk2'],walkR:.18,speed:22,range:28},
 {id:'billy',headDrop:8,name:'Billy Yule',short:'BILLY',from:'The Straw Barn',rec:'14-9',quote:"Baaa! I'll butt you right out of the ring!",
- tips:["When Billy stamps his hooves, he's about to charge. Block it if you must, but dodge and he'll ram the ropes!", "He weaves away from punches. Hit him while he winds up.", "His punches come in pairs sometimes. Stay alert!"],taunts:["Baaa! Your sleigh is next!", "I'll butt you back to the North Pole!"],kdLine:"Baaa-ha-ha!",upLine:"Got a hard head, me!",
+ tips:["Billy stamps his hooves, then charges. Block if you must, but dodge it and he rams the ropes!", "He weaves away from punches. Hit him while he winds up.", "His punches come in pairs sometimes. Stay alert!"],taunts:["Baaa! Your sleigh is next!", "I'll butt you back to the North Pole!"],kdLine:"Baaa-ha-ha!",upLine:"Got a hard head, me!",
  trick:0.16, hp:160,armor:.3,redArmor:1,hurtCap:2,ctr:.6,brk:.45,ctrW:.7,wind:[.62,.95],idle:[.9,1.6],dz:.95,dmg:1.3,combo:.35,maxC:1,feint:.2,open:.5,headOpen:.3,weave:.5,up:[[3,6],[6,9]],stay:[0,.4],regain:.52,feet:160,
  moves:[{w:'wind',a:'punch',base:9}],spec:[{w:'bwind',a:'butt',heavy:1,base:12,name:'HEAD-BUTT!'}],specP:.32,
  idleF:['idle1','idle2'],idleR:.3,walkF:['step1','step2','step3','step2'],walkR:.09,speed:60,range:38},
@@ -316,7 +320,7 @@ const OPP=[
  moves:[{w:'wind',a:'punch',base:10}],spec:[{w:'hugwind',a:'hug',red:1,base:22,name:'BEAR HUG!'},{w:'poundwind',a:'pound',red:1,base:20,hurt:1,name:'GROUND POUND!'}],specP:.22,
  idleF:['idle1','idle2'],idleR:.55,walkF:['walk1','walk2','walk3','walk2'],walkR:.22,speed:18,range:22},
 {id:'krampus',headDrop:26,name:'Krampus',short:'KRAMPUS',from:'The Dark Forest',rec:'99-0',quote:"Santa... this year YOU are on the naughty list!",boss:1,
- tips:["If Krampus rings his bell, only a star uppercut will silence him. Save your stars!", "His birch whip has a red twinkle: only a dodge works.", "When he rages he's faster and holds some swings to trick you."],taunts:["Your sleigh flies so nicely, Santa.", "Christmas is cancelled, old man!"],kdLine:"Naughty list. Forever!",upLine:"Heh heh... is that all?",
+ tips:["If Krampus rings his bell, only a star uppercut will silence him. Save your stars!", "His birch whip has a red twinkle: only a dodge works.", "When he rages he's faster and holds some swings to trick you."],taunts:["Your sleigh flies so nicely, Santa.", "Christmas is cancelled, old man!"],kdLine:"Naughty list. Forever!",upLine:"Heh... is that all?",
  trick:.3, hp:230,armor:.45,redArmor:1,hurtCap:2,ctr:.7,brk:.55,ctrW:.7,delay:.15,rageSp:1.4,rageDmg:1.15,wind:[.44,.74],idle:[.6,1.15],dz:.8,dmg:1.35,combo:.6,maxC:3,feint:.3,open:.4,headOpen:.2,up:[[2,4],[4,7]],stay:[0,.35],regain:.8,feet:170,eye:[64,49],
  moves:[{w:'idle1',a:'jabL',ov:1,base:8},{w:'idle1',a:'jabR',ov:1,base:8}],spec:[{w:'sw1',a:'sw3',smear:'sw2',red:1,base:16,name:'BIRCH WHIP!'}],specP:.28,
  idleF:['idle1','idle2','idle3','idle4'],idleR:.2,walkF:['step1','step2','step3','step2'],walkR:.12,speed:44,range:36,tp:.2,taunt:.06}
@@ -543,11 +547,13 @@ function drawCount(){if(F.count>0&&F.count<=10){const s=SPR.count_numbers,i=F.co
 
 /* ---------- scenes ---------- */
 let FADE=0;
+// Mrs. Claus opens her between-rounds tip with a word that fits her mood
+const MOOD_LEAD={happy:"That's it, dear! ",stern:'Come on, Santa! ',worried:'Oh my, are you all right? ',neutral:''};
 function go(s){scene=s;FADE=.3;S={t:0,sel:S.sel||0,opt:0};
   if(s=='title'||s=='map')play('title');
   if(s=='map')S.sel=Math.min(prog,5);
   if(s=='break'){const p=F.p,o=F.o;S.mood=(p.kdR>0||p.hp<35)?'worried':p.pts>o.pts+8?'happy':o.pts>p.pts+8?'stern':'neutral';
-    S.tip=({happy:"That's it, dear! ",stern:'Come on, Santa! ',worried:'Oh my, are you all right? ',neutral:''})[S.mood]+F.d.tips[Math.min(2,F.round)];p.hp=Math.min(100,p.hp+25);p.hearts=p.maxH;p.tired=0;o.hp=Math.min(o.max,o.hp+o.max*.06);play(null);S.stage='opp';S.oline=F.d.taunts[Math.min(1,F.round-1)]}
+    S.tip=MOOD_LEAD[S.mood]+F.d.tips[Math.min(2,F.round)];p.hp=Math.min(100,p.hp+25);p.hearts=p.maxH;p.tired=0;o.hp=Math.min(o.max,o.hp+o.max*.06);play(null);S.stage='opp';S.oline=F.d.taunts[Math.min(1,F.round-1)]}
   if(s=='corner'){newFight(S.sel,true);S.mood='neutral';S.tip=(F.d.boss?"Be careful, dear. ":"Listen, dear. ")+F.d.tips[0];play(null)}
   if(s=='story'||s=='ending')panelGo(0);
   if(s=='credits')play('title');
@@ -556,9 +562,9 @@ function go(s){scene=s;FADE=.3;S={t:0,sel:S.sel||0,opt:0};
   if(s=='gameover'){const c=circOf(Math.min(prog,5));prog=CIRC[c].from;CAR.losses=0;save();S.pw=pwEncode();S.mood='worried';S.tip="Don't give up, dear! We'll start the "+CIRC[c].name.toLowerCase()+" again.";play(null)}
   if(s=='password'){S.pw=(prog>0?pwEncode():'0000000000').split('').map(Number);S.cur=0;S.err=0}
   if(s=='options'){S.mi=0;S.si=0}
-  if(s=='train'){S.next=OPP[Math.min(prog,5)].name;S.tip=F&&F.newCirc?'Welcome to the North Pole Circuit, dear! Write down your new password.':pick(TRAIN_TIPS);play('title')}}
+  if(s=='train'){S.next=OPP[Math.min(prog,5)].name;S.tip=F&&F.newCirc?'North Pole Circuit, dear! Write down your password!':pick(TRAIN_TIPS);play('title')}}
 function nextRound(){FADE=.3;F.o.tkd=0;F.p.kdR=0;F.round++;F.time=60;F.phase='start';F.pt=2.2;F.again=0;Object.assign(F.p,{st:'idle',ox:0,bx:0,q:null,counter:false});F.o.x=0;F.o.tx=0;toIdle(2.2);REF.x=300;scene='fight';sfx('bell');play(F.d.boss?'boss':'fight')}
-const box=(x,y,w,h,c='#002838',b='#f2c14e')=>{R(x,y,w,h,b);R(x+2,y+2,w-4,h-4,c)};
+const box=(x,y,w,h,c='#002838',b='#f2c14e')=>{R(x,y,w,h,b);R(x+2,y+2,w-4,h-4,c);if(REC)REC.push({box:1,x,y,w,h})};
 const ROWY=i=>32+i*31;
 function big(txt,y,c,sz=16){const w=tw(txt,sz);R(128-w/2-8,y-6,w+16,sz+12,'#002838');R(128-w/2-8,y-6,w+16,2,'#f2c14e');R(128-w/2-8,y+sz+4,w+16,2,'#f2c14e');T(txt,128,y,c,sz,'center')}
 function dim(a){nesDark(a>=.75?3:a>=.5?2:1)}
@@ -661,7 +667,7 @@ function drawResult(t,dt){const r=F.res,d=F.d;
   drawArena(t);drawOpp(F.o,d,t);drawRef();drawSanta(F.p,t);dim(.35);
   box(12,30,232,72,r.win?'#1f5a3a':'#5a1020');T(r.win?'YOU WIN!':'YOU LOSE',128,38,'#fff',16,'center');T(r.how+' VS '+d.short,128,62,'#ffe066',8,'center');
   if(!r.win&&F.real){T('CHANCES LEFT:',128-24,82,'#9fe0ff',8,'center');for(let i=0;i<MAXL;i++)T('\u2665',164+i*10,82,i<MAXL-CAR.losses?'#f83800':'#3c3c3c',8,'left')}
-  else T(r.win?(F.i>=5?'CHRISTMAS IS SAVED!':F.newCirc?'ON TO THE NORTH POLE CIRCUIT!':'NEXT OPPONENT UNLOCKED'):'PRACTICE BOUT',128,82,'#9fe0ff',8,'center');
+  else T(r.win?(F.i>=5?'CHRISTMAS IS SAVED!':F.newCirc?'NORTH POLE CIRCUIT NEXT!':'NEXT OPPONENT UNLOCKED'):'PRACTICE BOUT',128,82,'#9fe0ff',8,'center');
   resultOpts().forEach((s,i)=>{const y=114+i*24,sel=i==S.opt;box(68,y,120,20,sel?'#0d3a4c':'#02202c',sel?'#f2c14e':'#1d4c5e');T(s,128,y+6,sel?'#ffe066':'#fff',8,'center')})}
 /* ---------- training montage between fights: Santa jogs through the snow, Mrs. Claus rides along ---------- */
 const TSTARS=Array.from({length:34},(_,i)=>[(i*97+13)%256,(i*53+5)%64]);
@@ -737,7 +743,7 @@ const STORY=[
     else{const k=Math.min(1,(pt-1.9)/3.2),x=150+k*180,y=176-k*k*150;sleighAt('krampus'+(1+((t*6|0)%2)),x,y)}}},
  {bg:'sky',song:'boss',speaker:'krampus',name:'KRAMPUS',text:"Heh heh heh! Want your sleigh back, old man? Beat me in the ring... if you can get past my friends first!",
   art:(t,pt)=>{const x=340-((pt*42)%420);sleighAt('krampus'+(1+((t*6|0)%2)),x,104+Math.sin(pt*2)*4,true)}},
- {bg:'arena',song:'title',text:"No sleigh means no Christmas! Santa laces up his gloves. To reach Krampus he must fight his way to the top of the North Pole League.",
+ {bg:'arena',song:'title',text:"No sleigh, no Christmas! Santa laces up his gloves. To reach Krampus he must fight his way to the top of the North Pole League.",
   art:(t,pt)=>{drawSanta({st:'win',bx:0},t)}}];
 const ENDING=[
  {bg:'arena',song:'win',text:"Krampus is down for the count! Grumbling, he hands back the reins of Santa's sleigh.",
@@ -895,7 +901,8 @@ function start(data){if(data&&typeof data.prog=='number')prog=Math.max(prog,Math
   g0.fillStyle='#004058';g0.fillRect(0,0,W,H);
   loadSprites(()=>{findHeads();ready=true});
   try{document.fonts&&document.fonts.load('8px "Press Start 2P"')}catch(e){}requestAnimationFrame(loop)}
-if(location.hash=='#test')window.__hh={F:()=>F,oppDown,santaDown,finish,go,scene:()=>scene,S:()=>S,update,fightAct,held,newFight,nextRound,OPP,setScene:v=>scene=v,prog:()=>prog,CAR:()=>CAR,startTrick,pwEncode,pwDecode,punch:a=>fightAct(a)};
+if(location.hash=='#test')window.__hh={F:()=>F,oppDown,santaDown,finish,go,scene:()=>scene,S:()=>S,update,fightAct,held,newFight,nextRound,OPP,setScene:v=>scene=v,prog:()=>prog,CAR:()=>CAR,startTrick,pwEncode,pwDecode,punch:a=>fightAct(a),
+  draw,setProg:v=>prog=v,rec:on=>{const r=REC;REC=on?[]:null;return r},MOOD_LEAD,TRAIN_TIPS,STORY,ENDING,CREDITS};
 window.claude?.hot?.snapshot?.(()=>({prog}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }</script>
