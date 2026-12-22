@@ -98,6 +98,12 @@ Every opponent sheet ends with six knockdown frames under the same names: `kd1` 
 - Krampus: A Timber (birch flies off, falls flat on his back, tongue lolling)
 Timing: kd1 0.22 s, kd2 0.24 s, then down1/down2 every 0.35 s. Get-up: up1 0.5 s, up2 0.5 s, then idle. A K.O. stays in the down loop; a points decision doesn't knock him down (he shows `dizzy`). While the opponent is down, Santa steps aside towards a neutral corner so he never covers him; he walks back when the round restarts.
 
+Health at a knockdown:
+- **Opponent gets up** with his health set to `regain` × max (Gus .45, Sam .55, Billy .52, Crackjaw .58, Bjorn .70, Krampus .80), ×0.75 after his second knockdown; the third is a T.K.O.
+- **Trick knockdowns never heal him** (`o.kdHp`): after a trick knockdown he gets up with at most the health he had when the trick landed. Before 1.1 the refill applied, so silencing Krampus's bell (only possible below half health) healed him.
+- **Second wind:** when the opponent gets up, Santa gets +20 health (max 100), at least 12 hearts and is no longer out of breath; SECOND WIND! blinks beside his health bar while GET READY is up. Krampus's health went from 230 to 300 to keep his difficulty.
+- **Santa gets up** with max(25, 70 − 15 × his knockdowns) health and at least 12 hearts. Between rounds Santa gets +25 health and full hearts, the opponent +6%.
+
 ## Title screen (gloves touching)
 A red and a blue boxing glove slide in from the sides, angled slightly upwards, and meet with their knuckles slightly crossed (red in front), like two boxers greeting before the bell: a white flash, a punch sound, then a twinkling sparkle where they cross. Plain gloves, no decorations. **titlegloves** sheet, 136×128 per glove: `red` (Santa's) and `blue` (a mirror), tilted 18° about the wrist; generator `tools/sprites/titlegloves.py`. In the game red is drawn at x=12 and blue at x=109 (knuckles overlap ~14 px). Around them: a string of blinking Christmas lights along the top, baubles on strings swinging at both sides, a teal spotlight with a dithered edge, falling snow. (An earlier Santa-vs-Krampus face-off was dropped.) Title HO-HO-K.O! on top, blinking PRESS ENTER; pressing it opens the menu **NEW GAME / CONTINUE / OPTIONS** (NEW GAME asks "START A NEW GAME?" when there's a save). Esc on the title replays the story.
 
@@ -147,7 +153,7 @@ Desktop plays with the keyboard. On touch devices (CSS `(hover:none) and (pointe
 - **No transparency.** Darkened backgrounds use `nesDark(steps)`: every colour steps down the NES palette (e.g. 30 → 10 → 00 → black). Every scene change is a black cut followed by a 4-step palette fade-in. Flashes are full white frames; hurt Santa flickers instead of going see-through; no sprite rotation.
 
 ## Difficulty (tuned with a bot play-tester)
-`tools/playtest/sim.js` runs the real game logic headless at 60 ticks/s with bots that play like people: `pro` (0.24 s reactions, rarely slips), `good` (0.30 s), `avg` (0.34 s, slips 1 in 5), `wind` (punches every wind-up instead of dodging) and `masher` (spams punches). Each fight is played to the end and it prints win rate, fight length and knockdowns per opponent.
+`tools/playtest/sim.js` (Playwright) or `tools/playtest/sim.mjs` (no packages, uses `tools/chrome.mjs`: `node tools/playtest/sim.mjs [fights] [bot]`, `FROM=5` for Krampus only, `TUNE=<json>` to try stats per opponent id) runs the real game logic headless at 60 ticks/s with bots that play like people: `pro` (0.24 s reactions, rarely slips), `good` (0.30 s), `avg` (0.34 s, slips 1 in 5), `wind` (punches every wind-up instead of dodging) and `masher` (spams punches). Each fight is played to the end and it prints win rate, fight length and knockdowns per opponent.
 
 Mechanics added so later opponents can't be stun-locked or mashed:
 - **armor**: chance a punch thrown into a wind-up doesn't stop it (the opponent takes reduced damage, shows TOUGH! and the attack still comes). **redArmor**: red specials can never be stopped by a punch.
@@ -156,18 +162,20 @@ Mechanics added so later opponents can't be stun-locked or mashed:
 - Combo follow-ups wait until Santa has recovered from the hit, so he can always block or dodge the next one.
 - **delay**: chance of a held (late) wind-up that catches an early dodge (Bjorn, Krampus; doubled when Krampus rages). **rageSp / rageDmg**: Krampus's rage speed and damage.
 
-Win rates after tuning (150 fights each):
+Win rates after tuning (150 fights each; 1.1 numbers, with second wind, no trick heal and Krampus at 300 health):
 
 Bots now also know the tricks some of the time (`knows`: pro 100%, good 85%, avg 55%).
 
 | Opponent | pro | good | avg | masher |
 |---|---|---|---|---|
 | Gingerbread Gus | 100% | 100% | 100% | 100% |
-| Snowball Sam | 100% | 100% | 100% | ~98% |
-| Billy Yule | 100% | ~100% | ~100% | 0% |
-| Captain Crackjaw | 100% | ~97% | ~89% | ~7% |
-| Big Bjorn | 100% | ~82% | ~64% | ~13% |
-| Krampus | ~81% | ~31% | ~2% | 0% |
+| Snowball Sam | 100% | 100% | 100% | 100% |
+| Billy Yule | 100% | 100% | 100% | ~1% |
+| Captain Crackjaw | 100% | ~97% | ~95% | ~4% |
+| Big Bjorn | 100% | ~95% | ~79% | ~12% |
+| Krampus | ~83% | ~37% | ~7% | 0% |
+
+Before 1.1 (no second wind, Krampus 230): Crackjaw 100/97/89, Bjorn 100/82/64, Krampus 81/31/2. The second wind made Crackjaw and Bjorn somewhat easier for average players; Krampus was re-tuned to stay where he was.
 
 With 3 chances, a 'good' player beats Krampus within one circuit attempt about two times in three.
 

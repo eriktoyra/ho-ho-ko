@@ -15,6 +15,9 @@ this section as the notes and the single-file game attached.
 - No more text running outside its frame: a few lines (a tip, two in-ring taunts, the training and result lines when you reach the North Pole Circuit, and one prologue panel) were shortened to fit.
 - Opponent taunts and shouted words no longer cover round information: GET READY, FIGHT!, DOWN!, ROUND OVER and the K.O. banners always show clearly. Opponents no longer start a taunt or trick in the last seconds of a round, and a get-up taunt waits until FIGHT! has gone.
 - The knockdown count numbers and the MASH PUNCH box no longer overlap.
+- Second wind: when you knock an opponent down, Santa catches his breath while the referee counts. He gets back 20 health and at least 12 hearts as the opponent gets up.
+- Punishing a trick no longer heals the opponent. Silencing Krampus's bell used to send him back up with more health than before.
+- Krampus is tougher (300 health instead of 230), so the final fight stays about as hard as before.
 
 ## 1.0.1 – 2026-12-21
 
