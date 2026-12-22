@@ -99,9 +99,9 @@ Every opponent sheet ends with six knockdown frames under the same names: `kd1` 
 Timing: kd1 0.22 s, kd2 0.24 s, then down1/down2 every 0.35 s. Get-up: up1 0.5 s, up2 0.5 s, then idle. A K.O. stays in the down loop; a points decision doesn't knock him down (he shows `dizzy`). While the opponent is down, Santa steps aside towards a neutral corner so he never covers him; he walks back when the round restarts.
 
 Health at a knockdown:
-- **Opponent gets up** with his health set to `regain` × max (Gus .45, Sam .55, Billy .52, Crackjaw .58, Bjorn .70, Krampus .80), ×0.75 after his second knockdown; the third is a T.K.O.
+- **Opponent gets up** with his health set to `regain` × max (Gus .45, Sam .55, Billy .52, Crackjaw .58, Bjorn .80, Krampus .80), ×0.75 after his second knockdown; the third is a T.K.O.
 - **Trick knockdowns never heal him** (`o.kdHp`): after a trick knockdown he gets up with at most the health he had when the trick landed. Before 1.1 the refill applied, so silencing Krampus's bell (only possible below half health) healed him.
-- **Second wind:** when the opponent gets up, Santa gets +20 health (max 100), at least 12 hearts and is no longer out of breath; SECOND WIND! blinks beside his health bar while GET READY is up. Krampus's health went from 230 to 300 to keep his difficulty.
+- **Second wind:** when the opponent gets up, Santa gets +20 health (max 100), at least 12 hearts and is no longer out of breath; SECOND WIND! blinks beside his health bar while GET READY is up. Bjorn's health went from 235 to 310 (regain .7 → .8) and Krampus's from 230 to 300 to keep their difficulty.
 - **Santa gets up** with max(25, 70 − 15 × his knockdowns) health and at least 12 hearts. Between rounds Santa gets +25 health and full hearts, the opponent +6%.
 
 ## Title screen (gloves touching)
@@ -162,7 +162,7 @@ Mechanics added so later opponents can't be stun-locked or mashed:
 - Combo follow-ups wait until Santa has recovered from the hit, so he can always block or dodge the next one.
 - **delay**: chance of a held (late) wind-up that catches an early dodge (Bjorn, Krampus; doubled when Krampus rages). **rageSp / rageDmg**: Krampus's rage speed and damage.
 
-Win rates after tuning (150 fights each; 1.1 numbers, with second wind, no trick heal and Krampus at 300 health):
+Win rates after tuning (150 fights each; Krampus pooled over four runs; 1.1 numbers, with second wind, no trick heal, Bjorn at 310 health / regain .8 and Krampus at 300 health):
 
 Bots now also know the tricks some of the time (`knows`: pro 100%, good 85%, avg 55%).
 
@@ -171,11 +171,11 @@ Bots now also know the tricks some of the time (`knows`: pro 100%, good 85%, avg
 | Gingerbread Gus | 100% | 100% | 100% | 100% |
 | Snowball Sam | 100% | 100% | 100% | 100% |
 | Billy Yule | 100% | 100% | 100% | ~1% |
-| Captain Crackjaw | 100% | ~97% | ~95% | ~4% |
-| Big Bjorn | 100% | ~95% | ~79% | ~12% |
-| Krampus | ~83% | ~37% | ~7% | 0% |
+| Captain Crackjaw | 100% | ~98% | ~95% | ~3% |
+| Big Bjorn | ~99% | ~80% | ~65% | ~13% |
+| Krampus | ~80% | ~35% | ~7% | 0% |
 
-Before 1.1 (no second wind, Krampus 230): Crackjaw 100/97/89, Bjorn 100/82/64, Krampus 81/31/2. The second wind made Crackjaw and Bjorn somewhat easier for average players; Krampus was re-tuned to stay where he was.
+Before 1.1 (no second wind, Krampus 230): Crackjaw 100/97/89, Bjorn 100/82/64, Krampus 81/31/2. The second wind made Crackjaw and Bjorn easier for average players; Bjorn (235 → 310 health, regain .7 → .8) and Krampus (230 → 300) were re-tuned to stay where they were. Crackjaw stays a little easier (avg ~95%).
 
 With 3 chances, a 'good' player beats Krampus within one circuit attempt about two times in three.
 

@@ -17,7 +17,7 @@ this section as the notes and the single-file game attached.
 - The knockdown count numbers and the MASH PUNCH box no longer overlap.
 - Second wind: when you knock an opponent down, Santa catches his breath while the referee counts. He gets back 20 health and at least 12 hearts as the opponent gets up.
 - Punishing a trick no longer heals the opponent. Silencing Krampus's bell used to send him back up with more health than before.
-- Krampus is tougher (300 health instead of 230), so the final fight stays about as hard as before.
+- Big Bjorn and Krampus are tougher (Bjorn 310 health instead of 235 and gets up a little stronger, Krampus 300 instead of 230), so with the second wind they stay about as hard as before.
 
 ## 1.0.1 – 2026-12-21
 

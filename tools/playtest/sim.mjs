@@ -13,8 +13,8 @@ const src = readFileSync(here + '/sim.js', 'utf8');
 const a = src.indexOf('p.evaluate(') + 'p.evaluate('.length, b = src.indexOf(',[N,ONLY,TUNE]);', a);
 if (a < 'p.evaluate('.length || b < 0) throw new Error('could not find the in-page bot function in sim.js');
 // FROM=<index> plays only opponents from that index on (0 Gus ... 5 Krampus), to tune late fights faster
-const FROM = +process.env.FROM || 0;
-const botFn = src.slice(a, b).replace('for(let i=0;i<6;i++){const r=[]', `for(let i=${FROM};i<6;i++){const r=[]`);
+const FROM = +process.env.FROM || 0, TO = +process.env.TO || 6; // TO = stop before this index (FROM=4 TO=5: Bjorn only)
+const botFn = src.slice(a, b).replace('for(let i=0;i<6;i++){const r=[]', `for(let i=${FROM};i<${TO};i++){const r=[]`);
 
 const N = +process.argv[2] || 40, ONLY = process.argv[3] || null;
 const TUNE = JSON.parse(readFileSync(process.env.TUNE || here + '/tune.json', 'utf8')); // TUNE=<file> overrides stats per opponent id
